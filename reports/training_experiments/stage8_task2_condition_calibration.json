@@ -1,0 +1,30 @@
+{
+  "calibration_method": "binary_temperature_scaling",
+  "calibration_split_seed": 42,
+  "val_cal_images": 1417,
+  "val_thresh_images": 1382,
+  "optimal_temperature": 1.8559,
+  "optimal_threshold_unhealthy": 0.77,
+  "val_thresh_roc_auc": 0.99626,
+  "val_thresh_pr_auc_unhealthy": 0.99918,
+  "val_thresh_pr_auc_healthy": 0.9846,
+  "val_thresh_ece_before": 0.01706,
+  "val_thresh_ece_after": 0.00807,
+  "metrics_at_default_0_50": {
+    "threshold": 0.5,
+    "balanced_acc": 0.97021,
+    "macro_f1": 0.96153,
+    "sensitivity_unhealthy": 0.98058,
+    "specificity_healthy": 0.95984,
+    "accuracy": 0.97685
+  },
+  "metrics_at_optimal_threshold": {
+    "threshold": 0.77,
+    "balanced_acc": 0.97363,
+    "macro_f1": 0.95098,
+    "sensitivity_unhealthy": 0.96734,
+    "specificity_healthy": 0.97992,
+    "accuracy": 0.96961
+  },
+  "locked_test_used": false
+}

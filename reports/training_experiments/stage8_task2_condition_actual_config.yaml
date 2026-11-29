@@ -1,0 +1,31 @@
+stage: 8.3_task2_condition
+model: mobilenet_v3_small
+pretrained: IMAGENET1K_V1
+label_map:
+  Healthy: 0
+  Unhealthy: 1
+input_size: 224
+max_epochs: 25
+epochs_completed: 25
+best_epoch: 21
+early_stopping_patience: 8
+early_stopping_metric: inner_val_balanced_accuracy
+batch_size: 128
+learning_rate: 0.0005
+weight_decay: 0.0001
+loss: BCEWithLogitsLoss
+pos_weight: 0.22867
+scheduler: ReduceLROnPlateau(mode=max, factor=0.5, patience=3)
+local_preresize_enabled: true
+local_preresize_max_side: 384
+experiment_seed: 42
+gpu_name: Tesla T4
+gpu_vram_gb: 14.56
+python_version: 3.13.16
+torch_version: 2.14.1+cu130
+torchvision_version: 0.29.1+cu130
+inner_train_images: 11235
+inner_val_images: 1874
+stage6_val_cal_images: 1417
+stage6_val_thresh_images: 1382
+locked_test_used: false

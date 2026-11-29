@@ -1,0 +1,22 @@
+plant_species,support_total,support_healthy,support_unhealthy,accuracy,balanced_acc,sensitivity_unhealthy,specificity_healthy
+Potato (Solanum tuberosum),218,13,205,0.95872,0.86998,0.97073,0.76923
+Rose (Rosa),224,99,125,0.89732,0.90695,0.824,0.9899
+Hibiscus (Hibiscus rosa-sinensis),38,26,12,0.94737,0.9391,0.91667,0.96154
+Sesame (Sesamum indicum),20,5,15,0.95,0.96667,0.93333,1.0
+Arabian Jasmine (Jasminum sambac),375,56,319,0.98133,0.98903,0.97806,1.0
+Bitter Gourd (Momordica charantia),22,2,20,1.0,1.0,1.0,1.0
+Aloe Vera (Aloe barbadensis),18,0,18,1.0,1.0,1.0,
+Aglaonema (Aglaonema commutatum),1,0,1,1.0,1.0,1.0,
+Houseplants (Multi-Species),25,0,25,1.0,1.0,1.0,
+Golden Pothos (Epipremnum aureum),6,0,6,1.0,1.0,1.0,
+Eggplant (Solanum melongena),24,4,20,1.0,1.0,1.0,1.0
+Monstera deliciosa,4,0,4,1.0,1.0,1.0,
+Okra (Abelmoschus esculentus),17,0,17,1.0,1.0,1.0,
+Mung Bean (Vigna radiata),10,0,10,1.0,1.0,1.0,
+Rubber Fig (Ficus elastica),4,0,4,1.0,1.0,1.0,
+Rubber Tree (Hevea brasiliensis),139,35,104,1.0,1.0,1.0,1.0
+Snake Gourd (Trichosanthes cucumerina),12,2,10,1.0,1.0,1.0,1.0
+Snake Plant (Dracaena trifasciata),9,0,9,1.0,1.0,1.0,
+Spider Plant (Chlorophytum comosum),12,0,12,1.0,1.0,1.0,
+Tomato (Solanum lycopersicum),192,5,187,1.0,1.0,1.0,1.0
+Yardlong Bean (Vigna unguiculata subsp. sesquipedalis),12,2,10,1.0,1.0,1.0,1.0
