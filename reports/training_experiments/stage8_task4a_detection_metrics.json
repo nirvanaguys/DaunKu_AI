@@ -1,0 +1,37 @@
+{
+  "config": {
+    "stage": "8.5_task4a_detection",
+    "model": "yolov8n",
+    "pretrained_weights": "yolov8n.pt",
+    "num_classes": 70,
+    "input_size": 640,
+    "max_epochs": 40,
+    "epochs_completed": 39,
+    "early_stopping_patience": 10,
+    "close_mosaic": 10,
+    "batch_size": 32,
+    "optimizer": "AdamW",
+    "lr0": 0.001,
+    "experiment_seed": 42,
+    "gpu_name": "Tesla T4",
+    "gpu_vram_gb": 14.56,
+    "python_version": "3.13.16",
+    "torch_version": "2.14.1+cu130",
+    "ultralytics_version": "8.4.220",
+    "inner_train_images": 20145,
+    "inner_val_images": 3646,
+    "stage6_val_images": 4251,
+    "locked_test_used": false
+  },
+  "stage6_validation_summary": {
+    "stage6_val_images": 4251,
+    "num_classes": 70,
+    "precision_mean": 0.73978,
+    "recall_mean": 0.62331,
+    "mAP50": 0.67161,
+    "mAP50_95": 0.50623,
+    "locked_test_used": false
+  },
+  "epochs_completed": 39,
+  "note": "Baseline 4A (70 kelas atomik terverifikasi, non-Yellow). Model terbaik dipilih melalui inner_val; evaluasi resmi pasca-training pada Stage 6 Validation. Locked Test terkunci untuk Stage 9."
+}
