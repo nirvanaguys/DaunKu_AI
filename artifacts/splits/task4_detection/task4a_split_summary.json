@@ -1,0 +1,20 @@
+{
+  "stage": "8.5_task4a_detection",
+  "seed": 42,
+  "num_classes": 70,
+  "excluded_provisional_dataset": "A dataset of Yellow Disease in Horticultural Plant",
+  "stage6_train_4a_images": 23791,
+  "inner_train_images": 20145,
+  "inner_train_ratio": 0.8467,
+  "inner_train_meta_components": 7366,
+  "inner_train_bbox_classes": 70,
+  "inner_val_images": 3646,
+  "inner_val_ratio": 0.1533,
+  "inner_val_meta_components": 1393,
+  "inner_val_bbox_classes": 70,
+  "stage6_val_4a_images": 4251,
+  "stage6_val_4a_meta_components": 1454,
+  "stage6_val_4a_bbox_classes": 70,
+  "meta_component_overlap": 0,
+  "locked_test_used": false
+}
