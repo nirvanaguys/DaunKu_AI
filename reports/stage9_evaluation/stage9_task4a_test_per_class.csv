@@ -1,0 +1,71 @@
+class_idx,class_name,category,ap50,ap50_95
+0,Adenium,goletplant - Whole-Plant Species,0.9518,0.7673
+1,Aglaonema,goletplant - Whole-Plant Species,0.6751,0.53774
+2,Alocasia,goletplant - Whole-Plant Species,0.58875,0.37771
+3,Alocasia-Green-Velvet-Micholitziana-Frydek-,v3i - Plant Object,0.59993,0.46619
+4,Aloe-Vera-Aloe-barbadensis-,v3i - Plant Object,0.33645,0.17166
+5,Aloevera,goletplant - Whole-Plant Species,0.82351,0.6521
+6,Amaryllis,goletplant - Whole-Plant Species,0.92369,0.80531
+7,Araucaria heterophylla,goletplant - Whole-Plant Species,0.33146,0.23652
+8,Bamboo,goletplant - Whole-Plant Species,0.82825,0.59155
+9,BegoniaRex,goletplant - Whole-Plant Species,0.81163,0.72362
+10,BostonFern,goletplant - Whole-Plant Species,0.89028,0.81218
+11,BunnyEarCactus,goletplant - Whole-Plant Species,0.79451,0.55409
+12,ChineseMoneyPlant,goletplant - Whole-Plant Species,0.87212,0.6752
+13,Chlorophytum comosum,goletplant - Whole-Plant Species,0.79067,0.60201
+14,CrassulaPortulaca,goletplant - Whole-Plant Species,0.5826,0.37586
+15,Croton,goletplant - Whole-Plant Species,0.911,0.71216
+16,Dieffenbachia,goletplant - Whole-Plant Species,0.78642,0.68792
+17,Echeveria,goletplant - Whole-Plant Species,0.76665,0.50431
+18,Epipremnum,goletplant - Whole-Plant Species,0.60215,0.45628
+19,Euphorbiamilii,goletplant - Whole-Plant Species,0.7574,0.6506
+20,FatsiaJaponica,goletplant - Whole-Plant Species,0.79214,0.65393
+21,FicusElastica,goletplant - Whole-Plant Species,0.71325,0.58579
+22,Ficusbenjamina,goletplant - Whole-Plant Species,0.83016,0.66523
+23,Fiddle-leaf,goletplant - Whole-Plant Species,0.86635,0.57984
+24,Hedera Helix,goletplant - Whole-Plant Species,0.82293,0.70969
+25,Hypoestesphyllostachya,goletplant - Whole-Plant Species,0.76444,0.63374
+26,Inch-Plant-Tradescantia-zebrina-,v3i - Plant Object,0.57601,0.31517
+27,Jade plant,goletplant - Whole-Plant Species,0.69253,0.53026
+28,Kalanchoe,goletplant - Whole-Plant Species,0.92427,0.74641
+29,Kalanchoesect Bryophyllum,goletplant - Whole-Plant Species,0.78278,0.68013
+30,Maidenhair fern,goletplant - Whole-Plant Species,0.81268,0.67405
+31,Mesembryanthemum cordifolium,goletplant - Whole-Plant Species,0.71309,0.57141
+32,Monstera deliciosa,goletplant - Whole-Plant Species,0.52759,0.36745
+33,Pachira,goletplant - Whole-Plant Species,0.93632,0.67021
+34,Pachypodiumlamerei,goletplant - Whole-Plant Species,0.74515,0.46208
+35,Pedilanthus,goletplant - Whole-Plant Species,0.80028,0.56435
+36,Pelargonium graveolens,goletplant - Whole-Plant Species,0.78569,0.65543
+37,Pelargonium hortorum,goletplant - Whole-Plant Species,0.67684,0.60441
+38,Pelargonium xdomesticum,goletplant - Whole-Plant Species,0.48885,0.37695
+39,Peperomia caperata,goletplant - Whole-Plant Species,0.63147,0.39997
+40,Philippine-Evergreen-Aglaonema-Commutatum-,v3i - Plant Object,0.20812,0.09481
+41,Philodendron Hope Selloum,goletplant - Whole-Plant Species,0.65042,0.43948
+42,Poinsettia,goletplant - Whole-Plant Species,0.92481,0.72813
+43,PonytailPalm,goletplant - Whole-Plant Species,0.90981,0.66689
+44,Pothos-Epipremnum-aureum-,v3i - Plant Object,0.2189,0.14312
+45,Rubber-Fig-Ficus-Elastica-,v3i - Plant Object,0.60572,0.42659
+46,Schefflera,goletplant - Whole-Plant Species,0.64363,0.45442
+47,Snake-Plant-Dracaena-trifasciata-,v3i - Plant Object,0.11231,0.05394
+48,Solenostemon,goletplant - Whole-Plant Species,0.59353,0.38364
+49,Spathiphyllum,goletplant - Whole-Plant Species,0.85007,0.74228
+50,Spear-Plant-Dracaena-angolensis-,v3i - Plant Object,0.0066,0.00494
+51,Spider-Plant-Chloropythum-Comosum-,v3i - Plant Object,0.32851,0.21428
+52,Swiss Cheese Plant -Monstera Deliciosa-,v3i - Plant Object,0.63546,0.5085
+53,Syngonium,goletplant - Whole-Plant Species,0.73599,0.5966
+54,Tradescantia fluminensis,goletplant - Whole-Plant Species,0.56469,0.48631
+55,Unhealthy-Dehydration,v3i - Houseplants Symptom,0.11455,0.06006
+56,Unhealthy-Leaf-Curl,v3i - Houseplants Symptom,0.34462,0.16394
+57,Unhealthy-Mineral-Deficiency,v3i - Houseplants Symptom,0.1911,0.08072
+58,Unhealthy-Overwatering,v3i - Houseplants Symptom,0.01499,0.00425
+59,Unhealthy-Powdery-Mildew,v3i - Houseplants Symptom,1.0,0.81122
+60,Unhealthy-Rust,v3i - Houseplants Symptom,0.01914,0.00817
+61,Unhealthy-Sunburn,v3i - Houseplants Symptom,0.10615,0.04032
+62,WaxBegonia,goletplant - Whole-Plant Species,0.60246,0.37773
+63,White orchids,goletplant - Whole-Plant Species,0.94736,0.79324
+64,Zebra haworthia,goletplant - Whole-Plant Species,0.72786,0.51179
+65,anthurium,goletplant - Whole-Plant Species,0.96305,0.81153
+66,leaf,Coffee - Leaf Localization,0.90587,0.82435
+67,snake plant,goletplant - Whole-Plant Species,0.67798,0.45318
+68,verbena,goletplant - Whole-Plant Species,0.50327,0.31546
+69,zz plant,goletplant - Whole-Plant Species,0.64168,0.51484

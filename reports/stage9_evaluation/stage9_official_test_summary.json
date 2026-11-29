@@ -1,0 +1,158 @@
+{
+  "stage": "9_official_locked_test_evaluation",
+  "protocol": "Single-pass official evaluation on Locked Test Set (test_manifest.csv) + Natural-Background Holdout using frozen Stage 8 models, temperatures, and thresholds.",
+  "hardware": {
+    "gpu_name": "Tesla T4",
+    "gpu_vram_gb": 14.56,
+    "python_version": "3.13.16",
+    "torch_version": "2.14.1+cu130",
+    "ultralytics_version": "8.4.221"
+  },
+  "task1_species_id": {
+    "test_images": 6047,
+    "num_classes": 68,
+    "frozen_temperature": 0.60495,
+    "top1_acc": 0.97602,
+    "top3_acc": 0.99289,
+    "macro_f1": 0.96499,
+    "weighted_f1": 0.97604,
+    "ece_before_cal": 0.16011,
+    "ece_after_cal": 0.00838,
+    "total_errors": 145,
+    "inference_sec": 236.0
+  },
+  "task2_condition": {
+    "test_images": 2841,
+    "frozen_temperature": 1.8559,
+    "frozen_threshold": 0.77,
+    "roc_auc": 0.99527,
+    "pr_auc_unhealthy": 0.99891,
+    "pr_auc_healthy": 0.98014,
+    "ece_before_cal": 0.02188,
+    "ece_after_cal": 0.01117,
+    "at_frozen_optimal_threshold": {
+      "threshold": 0.77,
+      "accuracy": 0.95952,
+      "balanced_acc": 0.96929,
+      "macro_f1": 0.93751,
+      "weighted_f1": 0.96081,
+      "sensitivity_unhealthy": 0.95374,
+      "specificity_healthy": 0.98485,
+      "confusion_matrix": {
+        "TN_healthy": 520,
+        "FP_healthy_as_unhealthy": 8,
+        "FN_unhealthy_as_healthy": 107,
+        "TP_unhealthy": 2206
+      }
+    },
+    "at_default_0_50": {
+      "threshold": 0.5,
+      "accuracy": 0.97078,
+      "balanced_acc": 0.97329,
+      "macro_f1": 0.95369,
+      "weighted_f1": 0.97137,
+      "sensitivity_unhealthy": 0.9693,
+      "specificity_healthy": 0.97727,
+      "confusion_matrix": {
+        "TN_healthy": 516,
+        "FP_healthy_as_unhealthy": 12,
+        "FN_unhealthy_as_healthy": 71,
+        "TP_unhealthy": 2242
+      }
+    },
+    "inference_sec": 167.86
+  },
+  "task3_disease_diagnosis": {
+    "test_images": 2854,
+    "num_classes": 50,
+    "frozen_temperature": 0.71888,
+    "top1_acc": 0.92186,
+    "top3_acc": 0.99089,
+    "macro_f1": 0.85142,
+    "weighted_f1": 0.91945,
+    "ece_before_cal": 0.05917,
+    "ece_after_cal": 0.00913,
+    "total_errors": 223,
+    "inference_sec": 160.13
+  },
+  "task4a_leaf_detection": {
+    "test_images": 3933,
+    "ground_truth_boxes": 7332,
+    "num_classes": 70,
+    "precision_mean": 0.69562,
+    "recall_mean": 0.61326,
+    "mAP50": 0.64651,
+    "mAP50_95": 0.49316,
+    "category_breakdown": {
+      "Coffee - Leaf Localization": {
+        "num_classes": 1,
+        "mean_ap50": 0.90587,
+        "mean_ap50_95": 0.82435
+      },
+      "goletplant - Whole-Plant Species": {
+        "num_classes": 52,
+        "mean_ap50": 0.74868,
+        "mean_ap50_95": 0.57941
+      },
+      "v3i - Houseplants Symptom": {
+        "num_classes": 7,
+        "mean_ap50": 0.25579,
+        "mean_ap50_95": 0.16695
+      },
+      "v3i - Plant Object": {
+        "num_classes": 10,
+        "mean_ap50": 0.3628,
+        "mean_ap50_95": 0.23992
+      }
+    },
+    "inference_sec": 73.7
+  },
+  "natural_background_holdout": {
+    "unique_marigold_images": 689,
+    "healthy_count": 273,
+    "unhealthy_count": 416,
+    "task2_zero_shot_roc_auc": 0.97704,
+    "task2_zero_shot_pr_auc_unhealthy": 0.98368,
+    "task2_zero_shot_pr_auc_healthy": 0.96993,
+    "task2_at_frozen_optimal_threshold": {
+      "threshold": 0.77,
+      "accuracy": 0.92743,
+      "balanced_acc": 0.92039,
+      "macro_f1": 0.92356,
+      "weighted_f1": 0.92713,
+      "sensitivity_unhealthy": 0.95433,
+      "specificity_healthy": 0.88645,
+      "confusion_matrix": {
+        "TN_healthy": 242,
+        "FP_healthy_as_unhealthy": 31,
+        "FN_unhealthy_as_healthy": 19,
+        "TP_unhealthy": 397
+      }
+    },
+    "task2_at_default_0_50": {
+      "threshold": 0.5,
+      "accuracy": 0.91582,
+      "balanced_acc": 0.89944,
+      "macro_f1": 0.90943,
+      "weighted_f1": 0.91442,
+      "sensitivity_unhealthy": 0.97837,
+      "specificity_healthy": 0.82051,
+      "confusion_matrix": {
+        "TN_healthy": 224,
+        "FP_healthy_as_unhealthy": 49,
+        "FN_unhealthy_as_healthy": 9,
+        "TP_unhealthy": 407
+      }
+    },
+    "task1_ood_mean_confidence": 0.86309,
+    "task1_ood_median_confidence": 0.96328,
+    "task1_ood_pct_above_0_80": 0.7373,
+    "task1_ood_top5_predicted_species": {
+      "Hibiscus (Hibiscus rosa-sinensis)": 421,
+      "Rose (Rosa)": 204,
+      "Pedilanthus": 56,
+      "Schefflera": 2,
+      "Aloe Vera (Aloe barbadensis)": 2
+    }
+  }
+}
