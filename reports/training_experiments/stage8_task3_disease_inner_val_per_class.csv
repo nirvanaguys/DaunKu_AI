@@ -1,0 +1,51 @@
+class_idx,disease_or_symptom,precision,recall,f1_score,support
+0,Anthracnose (Colletotrichum spp.),1.0,1.0,1.0,3
+1,Anthracnose (Colletotrichum),1.0,1.0,1.0,111
+2,Bacterial Infection,0.9354838709677419,0.9830508474576272,0.9586776859504132,59
+3,Bacterial Leaf Spot (Pseudomonas / Xanthomonas),1.0,0.5,0.6666666666666666,12
+4,Bacterial Spot (Xanthomonas),1.0,1.0,1.0,39
+5,Bacterial leaf spot (Pseudomonas sesami),1.0,1.0,1.0,3
+6,Cercospora Leaf Mold,1.0,1.0,1.0,16
+7,Cercospora Leaf Spot,1.0,1.0,1.0,21
+8,Chlorosis (Nutrient / Abiotic),1.0,1.0,1.0,70
+9,Dehydration / Under-watering,0.25,0.18181818181818182,0.21052631578947367,11
+10,Dehydration / Under-watering + Over-watering / Root Rot Indication,0.0,0.0,0.0,0
+11,Dehydration / Under-watering + Sunburn (Solar Scorching),0.6,0.8571428571428571,0.7058823529411765,7
+12,Downy Mildew,1.0,1.0,1.0,12
+13,Early Blight (Alternaria solani),1.0,1.0,1.0,21
+14,Early blight,1.0,1.0,1.0,8
+15,Fungal Infection,0.8028169014084507,0.7307692307692307,0.7651006711409396,78
+16,Fungal Leaf Spot (Diplocarpon rosae / Cercospora),0.673469387755102,0.5689655172413793,0.616822429906542,58
+17,Healty leaf,1.0,1.0,1.0,8
+18,Insect Pest Damage,0.8981818181818182,0.9182156133828996,0.9080882352941176,269
+19,Late Blight (Phytophthora infestans),0.8545454545454545,0.8392857142857143,0.8468468468468469,56
+20,Leaf Blight,1.0,1.0,1.0,80
+21,Leaf Curl,1.0,1.0,1.0,10
+22,Leaf Curl (Abiotic / Viral),1.0,1.0,1.0,12
+23,Leaf Desiccation / Dehydration,1.0,1.0,1.0,96
+24,Leaf Desiccation / Dry Leaf,1.0,0.9787234042553191,0.989247311827957,47
+25,Leaf Miner Damage (Liriomyza),1.0,1.0,1.0,54
+26,Leaf Mold (Passalora fulva),1.0,1.0,1.0,6
+27,Leaf Spot (Fungal / Bacterial),1.0,1.0,1.0,123
+28,Leaf curl,1.0,1.0,1.0,17
+29,Leaf curl (Mosaic virus),1.0,1.0,1.0,13
+30,Leaf curll,1.0,1.0,1.0,5
+31,Mineral Deficiency (Chlorosis),1.0,0.5,0.6666666666666666,6
+32,Mungbean Yellow Mosaic Virus (MYMV),1.0,1.0,1.0,1
+33,Nematode Infestation,1.0,0.7142857142857143,0.8333333333333334,7
+34,None (Healthy),0.9136125654450262,0.953551912568306,0.9331550802139037,366
+35,Nutrient Deficiency (Chlorosis),0.7647058823529411,0.7878787878787878,0.7761194029850746,33
+36,Over-watering / Root Rot Indication,0.0,0.0,0.0,1
+37,Over-watering / Root Rot Indication + Sunburn (Solar Scorching),0.5,0.2,0.2857142857142857,5
+38,Powdery Mildew (Erysiphales),1.0,1.0,1.0,6
+39,Rust (Pucciniales),0.6666666666666666,0.625,0.6451612903225806,16
+40,Sesame yellow mosaic virus (SYMV),1.0,1.0,1.0,2
+41,Spider Mite Damage (Tetranychidae),1.0,1.0,1.0,32
+42,Sunburn (Solar Scorching),0.43333333333333335,0.5652173913043478,0.49056603773584906,23
+43,Tomato Leaf Curl Virus (TYLCV),1.0,1.0,1.0,41
+44,Viral Disease (Potato Virus),0.9272727272727272,0.9272727272727272,0.9272727272727272,55
+45,Yelllow Mosaic virus,1.0,1.0,1.0,5
+46,Yellow Mosaic Virus,1.0,1.0,1.0,3
+47,Yellow Vein Mosaic Virus (YVMV),1.0,1.0,1.0,10
+48,bunchy top of bitter gourd,1.0,1.0,1.0,1
+49,caterpillars(Phaseolus vulgaris),1.0,1.0,1.0,10

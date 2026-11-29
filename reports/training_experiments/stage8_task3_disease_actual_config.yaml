@@ -1,0 +1,31 @@
+stage: 8.4_task3_disease
+model: efficientnet_b0
+pretrained: IMAGENET1K_V1
+num_classes: 50
+input_size: 224
+max_epochs: 30
+epochs_completed: 21
+best_epoch: 11
+early_stopping_patience: 10
+early_stopping_metric: inner_val_macro_f1
+batch_size: 128
+learning_rate: 0.0002
+weight_decay: 0.0001
+loss: WeightedFocalLoss
+focal_gamma: 2.0
+effective_beta: 0.99
+max_weight_clip: 6.0
+scheduler: LinearWarmup(3ep) + CosineAnnealing(27ep)
+local_preresize_enabled: true
+local_preresize_max_side: 384
+experiment_seed: 42
+gpu_name: Tesla T4
+gpu_vram_gb: 14.56
+python_version: 3.13.16
+torch_version: 2.14.1+cu130
+torchvision_version: 0.29.1+cu130
+inner_train_images: 11152
+inner_val_images: 1948
+stage6_val_cal_images: 1371
+stage6_val_thresh_images: 1417
+locked_test_used: false
