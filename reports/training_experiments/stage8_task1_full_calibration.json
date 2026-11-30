@@ -1,0 +1,13 @@
+{
+  "calibration_method": "temperature_scaling",
+  "calibration_split_seed": 42,
+  "val_cal_images": 3048,
+  "val_thresh_images": 3020,
+  "optimal_temperature": 0.60495,
+  "val_thresh_top1_acc": 0.97748,
+  "val_thresh_top3_acc": 0.99801,
+  "val_thresh_macro_f1": 0.96829,
+  "val_thresh_ece_before": 0.16189,
+  "val_thresh_ece_after": 0.00773,
+  "locked_test_used": false
+}
