@@ -1,0 +1,105 @@
+# Stage 8.3 — Full Training Configuration: Task 2 (Plant Condition Classification)
+# Project: DaunKu AI
+# Status: Ready for Google Colab GPU execution (Baseline MobileNetV3-Small, Healthy vs Unhealthy)
+
+experiment:
+  name: stage8_3_task2_condition_mobilenetv3_small
+  stage: "8.3"
+  task: plant_condition
+  description: >-
+    Baseline full training MobileNetV3-Small untuk klasifikasi biner kondisi tanaman
+    (Healthy=0 vs Unhealthy=1) dengan Weighted BCEWithLogitsLoss (menangani imbalance 1:4.37),
+    ReduceLROnPlateau + Early Stopping pada inner_val balanced accuracy, local pre-resize cache,
+    auto-resume checkpoint ke Drive, serta post-training Temperature Scaling (val_cal),
+    threshold optimization, dan evaluasi subgroup 21 spesies (val_thresh) tanpa menyentuh Locked Test.
+  experiment_seed: 42
+  split_seed: 42
+  calibration_split_seed: 42
+  max_epochs: 25
+  early_stopping_patience: 8
+  early_stopping_metric: inner_val_balanced_accuracy
+  evaluate_locked_test: false  # DILARANG keras pada Stage 8; hanya Stage 9
+
+data:
+  inner_train_manifest: artifacts/splits/task2_condition/task2_inner_train.csv
+  inner_val_manifest: artifacts/splits/task2_condition/task2_inner_val.csv
+  stage6_val_manifest: artifacts/splits/validation_manifest.csv
+  label_mapping:
+    Healthy: 0
+    Unhealthy: 1
+  positive_class: Unhealthy
+  negative_class: Healthy
+  group_column: meta_component_id
+  expected_stage6_train_images: 13109
+  expected_stage6_val_images: 2799       # Steril selama training; dipakai pasca-training untuk val_cal & val_thresh
+  expected_stage6_test_images: 2841      # LOCKED — dilarang dibaca pada Stage 8
+  expected_species_subgroups: 21
+  local_preresize:
+    enabled: true
+    max_side: 384
+    cache_dir: /content/Dataset_resized_384
+
+model:
+  architecture: mobilenet_v3_small
+  pretrained: true
+  weights: IMAGENET1K_V1
+  input_size: 224
+  num_outputs: 1                         # Binary logit untuk BCEWithLogitsLoss
+
+training:
+  loss: BCEWithLogitsLoss
+  pos_weight_strategy: n_healthy_div_n_unhealthy   # ~0.2286 (karena Healthy=0 minoritas 18.6%, Unhealthy=1 mayoritas 81.4%)
+  optimizer: AdamW
+  learning_rate: 5.0e-4
+  weight_decay: 1.0e-4
+  batch_size: 128                        # MobileNetV3-Small sangat ringan; fallback 64 jika VRAM < 10 GB
+  num_workers: 2
+  pin_memory: true
+  persistent_workers: true
+  prefetch_factor: 2
+  use_amp: true
+  resume_from_last_checkpoint: true
+  scheduler:
+    type: ReduceLROnPlateau
+    mode: max
+    monitor: inner_val_balanced_accuracy
+    factor: 0.5
+    patience: 3
+    min_lr: 1.0e-6
+
+augmentation:
+  # Sesuai baseline_experiment_plan.md: hindari perubahan hue/saturasi agresif agar warna klorosis/nekrosis terjaga
+  train:
+    random_resized_crop_scale: [0.80, 1.0]
+    random_horizontal_flip_p: 0.5
+    random_vertical_flip_p: 0.3
+    random_rotation_degrees: 20
+    color_jitter_enabled: false
+  val:
+    resize: 256
+    center_crop: 224
+  normalize:
+    mean: [0.485, 0.456, 0.406]
+    std: [0.229, 0.224, 0.225]
+
+calibration_and_threshold:
+  calibration_method: temperature_scaling
+  split_method: StratifiedGroupKFold
+  n_splits: 2
+  group_column: meta_component_id
+  val_cal_fold: 0
+  val_thresh_fold: 1
+  threshold_grid: [0.05, 0.95, 0.01]
+  threshold_objective: balanced_accuracy
+  ece_bins: 15
+
+outputs:
+  local_checkpoint_dir: models
+  local_log_dir: reports/training_experiments
+  drive_output_dir: /content/drive/MyDrive/DaunKu_AI/stage8_3_task2_condition
+  best_checkpoint_filename: stage8_task2_condition_mobilenetv3_small_best.pt
+  last_checkpoint_filename: stage8_task2_condition_mobilenetv3_small_last.pt
+  metrics_json: stage8_task2_condition_metrics.json
+  calibration_json: stage8_task2_condition_calibration.json
+  subgroup_species_csv: stage8_task2_condition_subgroup_species.csv
+  actual_config_yaml: stage8_task2_condition_actual_config.yaml

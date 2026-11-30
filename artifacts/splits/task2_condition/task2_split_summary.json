@@ -1,0 +1,26 @@
+{
+  "stage": "8.3_task2_condition",
+  "seed": 42,
+  "label_mapping": {
+    "Healthy": 0,
+    "Unhealthy": 1
+  },
+  "stage6_train_images": 13109,
+  "inner_train_images": 11235,
+  "inner_train_ratio": 0.857,
+  "inner_train_healthy": 2091,
+  "inner_train_unhealthy": 9144,
+  "inner_train_meta_components": 8816,
+  "inner_train_species_subgroups": 21,
+  "inner_val_images": 1874,
+  "inner_val_ratio": 0.143,
+  "inner_val_healthy": 348,
+  "inner_val_unhealthy": 1526,
+  "inner_val_meta_components": 1469,
+  "inner_val_species_subgroups": 21,
+  "stage6_val_images": 2799,
+  "stage6_val_cal_preview": 1399,
+  "stage6_val_thresh_preview": 1400,
+  "meta_component_overlap": 0,
+  "locked_test_used": false
+}
