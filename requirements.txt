@@ -1,0 +1,17 @@
+# DaunKu AI — Inference & API Dependencies (Tahap 11 & Tahap 12)
+# Untuk laptop tanpa GPU NVIDIA (Windows CPU), pasang torch & torchvision dari indeks CPU lebih hemat ruang:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+#   pip install -r requirements.txt
+
+torch>=2.6.0
+torchvision>=0.21.0
+ultralytics>=8.3.0
+numpy>=2.0.0
+pillow>=10.4.0
+pyyaml>=6.0.2
+pydantic>=2.9.0
+fastapi>=0.115.0
+uvicorn>=0.30.0
+python-multipart>=0.0.9
+pytest>=8.3.0
+httpx>=0.27.0
