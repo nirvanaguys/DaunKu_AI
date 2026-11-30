@@ -1,0 +1,65 @@
+{
+  "config": {
+    "stage": "8.1_task1_pilot",
+    "model": "efficientnet_b0",
+    "pretrained": "IMAGENET1K_V1",
+    "num_classes": 68,
+    "input_size": 224,
+    "max_epochs": 3,
+    "batch_size": 64,
+    "learning_rate": 0.0003,
+    "weight_decay": 0.0001,
+    "label_smoothing": 0.1,
+    "scheduler": "LinearWarmup(1ep) + CosineAnnealing(2ep)",
+    "experiment_seed": 42,
+    "gpu_name": "Tesla T4",
+    "gpu_vram_gb": 14.56,
+    "python_version": "3.13.16",
+    "torch_version": "2.14.1+cu130",
+    "torchvision_version": "0.29.1+cu130",
+    "inner_train_images": 31829,
+    "inner_val_images": 5579,
+    "stage6_validation_used": false,
+    "locked_test_used": false
+  },
+  "best_inner_val_macro_f1": 0.94466,
+  "epochs": [
+    {
+      "epoch": 1,
+      "lr": 2.9999999999999997e-05,
+      "train_loss": 2.86928,
+      "inner_val_loss": 1.93742,
+      "inner_val_acc": 0.67987,
+      "top1_acc": 0.67987,
+      "top3_acc": 0.83707,
+      "macro_f1": 0.45252,
+      "epoch_time_sec": 1406.35,
+      "peak_gpu_memory_mb": 2848.26
+    },
+    {
+      "epoch": 2,
+      "lr": 0.0003,
+      "train_loss": 1.09675,
+      "inner_val_loss": 0.92487,
+      "inner_val_acc": 0.94963,
+      "top1_acc": 0.94963,
+      "top3_acc": 0.99104,
+      "macro_f1": 0.91888,
+      "epoch_time_sec": 1392.71,
+      "peak_gpu_memory_mb": 2848.26
+    },
+    {
+      "epoch": 3,
+      "lr": 0.00015049999999999997,
+      "train_loss": 0.85,
+      "inner_val_loss": 0.86221,
+      "inner_val_acc": 0.97042,
+      "top1_acc": 0.97042,
+      "top3_acc": 0.99462,
+      "macro_f1": 0.94466,
+      "epoch_time_sec": 1419.4,
+      "peak_gpu_memory_mb": 2848.26
+    }
+  ],
+  "note": "Hasil pilot 3 epoch hanya untuk validasi pipeline training, BUKAN performa final model."
+}
