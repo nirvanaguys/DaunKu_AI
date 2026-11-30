@@ -1,6 +1,6 @@
 # DaunKu AI — Komponen Kecerdasan Buatan Aplikasi DaunKu
 
-Repositori ini memuat dokumentasi audit dataset, manifest kanonis, pembagian data bebas kebocoran (*group-aware split*), rancangan arsitektur model, serta rencana eksperimen untuk komponen **Artificial Intelligence (AI)** pada aplikasi **DaunKu**.
+Repositori ini memuat dokumentasi audit dataset, manifest kanonis, pembagian data bebas kebocoran (*group-aware split*), rancangan arsitektur model, eksperimen training 4 model baseline (Stage 8), serta evaluasi resmi pada Locked Test Set & Natural-Background Holdout (Stage 9) untuk komponen **Artificial Intelligence (AI)** pada aplikasi **DaunKu**.
 
 DaunKu adalah aplikasi mobile untuk membantu pengguna merawat tanaman melalui identifikasi tanaman berbasis foto, indikasi kondisi/gejala daun, rekomendasi perawatan berbasis basis pengetahuan (*knowledge base*), dan layanan pendamping berkebun.
 
@@ -10,20 +10,22 @@ DaunKu adalah aplikasi mobile untuk membantu pengguna merawat tanaman melalui id
 
 ```text
 daunku_ai/
-├── artifacts/                # Inventaris JSON, canonical_manifest.csv, dan split Stage 6
-├── configs/                  # Pemetaan label kanonis (label_mapping.yaml)
-├── reports/                  # Laporan audit Stage 0–6.1 & dokumen arsitektur Stage 7
-├── scripts/                  # Skrip Python mandiri untuk audit, pemetaan, dan splitting
-├── .gitignore                # Pengecualian dataset mentah, virtualenv, dan checkpoint
+├── artifacts/                # Inventaris JSON, canonical_manifest.csv, split Stage 6, & inner split Task 1–4A
+├── configs/                  # Pemetaan label kanonis (label_mapping.yaml) & konfigurasi training Stage 8
+├── notebooks/                # Notebook Colab GPU Stage 8.1–8.5 & evaluasi resmi Stage 9
+├── reports/                  # Laporan audit Stage 0–6.1, arsitektur Stage 7, log Stage 8, & evaluasi Stage 9
+├── scripts/                  # Skrip Python mandiri untuk audit, pemetaan, splitting, & preparasi
+├── .gitignore                # Pengecualian dataset mentah, virtualenv, dan checkpoint (.pt)
 ├── DaunKu_Analisis_Dataset_dan_Rancangan_AI.md  # Dokumen analisis awal dataset
 ├── Rencana_Implementasi_AI_DaunKu.md           # Pedoman dan roadmap implementasi bertahap
 └── README.md                 # Dokumentasi repositori
 ```
 
-> **Catatan Pengelolaan Data & Branch:**
-> - Dataset mentah (~19,2 GB / 85.022 gambar) dikelola secara lokal pada direktori `Dataset/` dalam kondisi **read-only** dan dikecualikan dari pelacakan Git melalui `.gitignore`.
-> - Branch **`main`** menyimpan seluruh fondasi data & arsitektur **Stage 0–7 (`COMPLETE`)**.
-> - Eksperimen **Stage 8.1 (Pilot Training Task 1 di Google Colab GPU)** dikerjakan secara terpisah pada branch **`stage8-task1-pilot`** agar tidak mencemari branch `main`.
+> **Catatan Pengelolaan Data, Bobot Model, & Branch:**
+> - Dataset mentah (~18,75–19,2 GB / 85.022 gambar) dikelola secara lokal pada direktori `Dataset/` dalam kondisi **read-only** dan dikecualikan dari pelacakan Git melalui `.gitignore`.
+> - File bobot model terlatih (`best.pt` / `last.pt` Stage 8) disimpan di Google Drive (`MyDrive/DaunKu_AI/`) dan dikecualikan dari Git melalui `.gitignore`.
+> - Branch **`main`** menyimpan seluruh hasil terintegrasi **Stage 0–9 (`COMPLETE`)**.
+> - Branch arsip **`stage8-task4-detection`** (akhir Stage 8) dan **`stage9-official-evaluation`** (akhir Stage 9) tetap dipertahankan sebagai referensi historis.
 
 ---
 
@@ -51,18 +53,20 @@ Berdasarkan audit rekursif dan validasi biner menggunakan Pillow, seluruh **85.0
 
 ---
 
-## 🎯 Ringkasan Split & Baseline 4 Task AI (Stage 6 & Stage 7)
+## 📈 Hasil Evaluasi Resmi 4 Model Baseline (Stage 8 & Stage 9)
 
-Seluruh pembagian data dilakukan secara **group-aware berdasarkan `meta_component_id`** (`SPLIT_SEED = 42`) dengan isolasi penuh terhadap *natural-background holdout* (2.067 baris / 689 foto dasar Marigold) dan data *quarantined* (1.266 baris):
+Seluruh model dilatih di Google Colab GPU (**Tesla T4**, `SPLIT_SEED = 42`, `EXPERIMENT_SEED = 42`, *zero intra-task leakage* berbasis `meta_component_id`), dikalibrasi pada Stage 6 Validation (`val_cal` / `val_thresh`), lalu dievaluasi **satu kali (*single-pass*)** pada **Locked Test Set** (`reports/stage9_official_evaluation_report.md`):
 
-| Task AI | Train / Val / Locked Test (Aktif) | Cakupan Kelas Baseline | Kandidat Model (Rekomendasi) |
-| :--- | :---: | :--- | :--- |
-| **1. Plant Species Identification** | 37.408 / 6.068 / 6.047 *(49.523)* | **68 kelas single-species** *(37 kombinasi = 107 img dipisahkan)* | `EfficientNet-B0`, `MobileNetV3-Large` |
-| **2. Plant Condition Classification** | 13.109 / 2.799 / 2.841 *(18.749)* | **2 kelas** (`Healthy` 18,51% vs `Unhealthy` 81,49%) | `MobileNetV3-Small`, `EfficientNet-B0` |
-| **3. Disease/Symptom Diagnosis** | 13.107 / 2.788 / 2.854 *(18.749)* | **53 kelas aktif** (50 di semua split, 3 train-only) | `EfficientNet-B0`, `ResNet50` |
-| **4. Object / Leaf Detection** | 23.791 / 4.251 / 3.933 *(31.975 — 4A)* | **70 kelas atomik terverifikasi** *(+ 2 `Yellow Disease` provisional dipisahkan)* | `YOLOv8n`, `YOLO11n` |
+| Task AI | Model Baseline | Train / Val / Locked Test | Metrik Utama (**Locked Test**) | Metrik Pendukung & Kalibrasi (**Locked Test**) |
+| :--- | :--- | :---: | :--- | :--- |
+| **1. Plant Species Identification** *(68 single-species)* | `EfficientNet-B0` | 37.408 / 6.068 / **6.047** | **Macro F1 `0.9650`** | Top-1 **`97,60%`**, Top-3 **`99,29%`**, ECE **`0.1601 → 0.0084`** (`T = 0.605`) |
+| **2. Plant Condition Classification** *(Healthy vs Unhealthy)* | `MobileNetV3-Small` | 13.109 / 2.799 / **2.841** | **Bal. Acc `96,93%`** *(thr `0.77`)* / **`97,33%`** *(thr `0.50`)* | **ROC-AUC `0.9953`**, PR-AUC `0.9989` / `0.9801`, ECE **`0.0219 → 0.0112`** (`T = 1.856`) |
+| **3. Disease / Symptom Diagnosis** *(50 kelas terwakili)* | `EfficientNet-B0` | 13.100 / 2.788 / **2.854** | **Macro F1 `0.8514`** | Top-1 **`92,19%`**, Top-3 **`99,09%`**, Weighted F1 **`0.9195`**, ECE **`0.0592 → 0.0091`** (`T = 0.719`) |
+| **4A. Object / Leaf Detection** *(70 kelas atomik, Non-Yellow)* | `YOLOv8n` | 23.791 / 4.251 / **3.933** | **`mAP@0.50:0.95 = 0.4932`** | **`mAP@0.50 = 0.6465`** (`Coffee Leaf` **`0.9059`**, `goletplant 52 cls` **`0.7487`**, `v3i` `0.26–0.36`) |
 
-> **Catatan:** Seluruh model, FastAPI, ONNX/TFLite, Knowledge Base, dan integrasi Flutter (`daunku_app`) saat ini masih berstatus **rancangan (*planned/conceptual*)** dan belum diimplementasikan.
+- **Natural-Background Holdout (`689` foto unik Marigold alami — *Zero-Shot*):** Task 2 mencapai **ROC-AUC `0.9770`**, **Balanced Acc `92,04%`** (thr `0.77`), **Accuracy `92,74%`**. Diagnostik OOD Task 1 mengonfirmasi *closed-set overconfidence* pada spesies di luar 68 kelas (perlu *uncertainty/OOD guard* pada Tahap 11).
+
+> **Catatan Status Implementasi:** Keempat model baseline sudah selesai dilatih dan dievaluasi secara resmi (Stage 8–9). Komponen **Care Knowledge Base (Tahap 10)**, **Pipeline Inferensi Lokal (Tahap 11)**, **API FastAPI (Tahap 12)**, dan **Integrasi Flutter `daunku_app` (Tahap 13)** adalah tahap pengembangan berikutnya.
 
 ---
 
@@ -76,10 +80,18 @@ Mengacu pada dokumen kerja [Rencana_Implementasi_AI_DaunKu.md](./Rencana_Impleme
 * [x] **Tahap 3 & 3.1 — Audit Duplikasi & Kebocoran Data:** Deteksi SHA-256 exact duplicate, perceptual near-duplicate (dHash), validasi visual, dan 1.280 pasangan potential leakage (`reports/duplicate_audit.md`, `reports/stage3_1_final_review.md`).
 * [x] **Tahap 4 — Pemeriksaan Kualitas Visual:** Audit resolusi, class imbalance, dan bias latar belakang (`reports/image_quality_audit.md`).
 * [x] **Tahap 5 — Pemetaan Label & Manifest Kanonis:** Standarisasi 85.022 baris (`artifacts/canonical_manifest.csv`, `configs/label_mapping.yaml`, `reports/stage5_final_validation.md`).
-* [x] **Tahap 6 & 6.1 — Group-Aware Data Splitting & Final Integrity Review:** Pembagian deterministik berbasis `meta_component_id` (`seed = 42`, *zero known/audited leakage pairs across splits* intra-task, Locked Test & Holdout terisolasi; `artifacts/splits/`, `reports/stage6_1_final_integrity_review.md`).
-* [x] **Tahap 7 — Rekomendasi Arsitektur & Rencana Eksperimen Baseline (`STAGE 7 COMPLETE`):** Rancangan arsitektur modular, protokol `inner_val` / `val_cal` / `val_thresh` / `E_test`, diagram pipeline konseptual, dan review konsistensi final (`reports/model_architecture_recommendation.md`, `reports/baseline_experiment_plan.md`, `reports/model_pipeline_diagram.md`, `reports/stage7_final_consistency_review.md`).
-* [ ] **Tahap 8 — Eksperimen Training (In Progress di branch `stage8-task1-pilot`):** Pilot training Task 1 (`EfficientNet-B0`, maks. 3 epoch di Google Colab GPU) sebelum full training.
-* [ ] **Tahap 9–12 — Evaluasi Model Final, Basis Pengetahuan Perawatan, Pipeline Inferensi, & API FastAPI.**
+* [x] **Tahap 6 & 6.1 — Group-Aware Data Splitting & Final Integrity Review:** Pembagian deterministik berbasis `meta_component_id` (`seed = 42`, *zero intra-task leakage*, Locked Test & Holdout terisolasi; `artifacts/splits/`, `reports/stage6_1_final_integrity_review.md`).
+* [x] **Tahap 7 — Rekomendasi Arsitektur & Rencana Eksperimen Baseline:** Rancangan arsitektur modular, protokol `inner_val` / `val_cal` / `val_thresh` / `E_test`, dan diagram pipeline (`reports/model_architecture_recommendation.md`, `reports/baseline_experiment_plan.md`, `reports/model_pipeline_diagram.md`, `reports/stage7_final_consistency_review.md`).
+* [x] **Tahap 8 — Eksperimen Training (Stage 8.1–8.5 — COMPLETE):**
+  * **8.1 Pilot Task 1** (`notebooks/stage8_task1_pilot.ipynb`) — validasi pipeline 3 epoch & identifikasi bottleneck I/O + kelas minoritas.
+  * **8.2 Full Task 1** (`notebooks/stage8_task1_full.ipynb`) — `EfficientNet-B0` 68 kelas, *smoothed class weights*, *local pre-resize*, & *Temperature Scaling*.
+  * **8.3 Task 2 Condition** (`notebooks/stage8_task2_condition.ipynb`) — `MobileNetV3-Small` biner, weighted BCE, *Temperature Scaling*, & *threshold optimization*.
+  * **8.4 Task 3 Disease** (`notebooks/stage8_task3_disease.ipynb`) — `EfficientNet-B0` 50 kelas, *Weighted Focal Loss*, & *Temperature Scaling*.
+  * **8.5 Task 4A Detection** (`notebooks/stage8_task4_detection.ipynb`) — `YOLOv8n` 70 kelas atomik terverifikasi (Non-Yellow).
+* [x] **Tahap 9 — Evaluasi Resmi Model (`STAGE 9 COMPLETE`):** Evaluasi *single-pass* 4 model frozen pada Locked Test Set & Natural-Background Holdout (`notebooks/stage9_official_test_evaluation.ipynb`, `reports/stage9_official_evaluation_report.md`, `reports/stage9_evaluation/`).
+* [ ] **Tahap 10 — Basis Pengetahuan Rekomendasi Perawatan (`configs/care_knowledge_base.yaml`, `reports/care_knowledge_sources.md`)** *(Tahap Berikutnya)*.
+* [ ] **Tahap 11 — Pipeline Inferensi Lokal (`src/daunku_ai/inference/`).**
+* [ ] **Tahap 12 — Layanan REST API FastAPI (`src/daunku_ai/api/`).**
 * [ ] **Tahap 13–14 — Integrasi Aplikasi Flutter (`daunku_app`) & Dokumentasi Serah Terima.**
 
 ---
