@@ -1,0 +1,71 @@
+class_idx,class_name,ap50,ap50_95
+0,Adenium,0.84088,0.68643
+1,Aglaonema,0.73964,0.60801
+2,Alocasia,0.64273,0.39672
+3,Alocasia-Green-Velvet-Micholitziana-Frydek-,0.56467,0.34556
+4,Aloe-Vera-Aloe-barbadensis-,0.30003,0.14768
+5,Aloevera,0.73071,0.58389
+6,Amaryllis,0.83303,0.6539
+7,Araucaria heterophylla,0.82089,0.70151
+8,Bamboo,0.94158,0.67978
+9,BegoniaRex,0.88234,0.7753
+10,BostonFern,0.88012,0.77931
+11,BunnyEarCactus,0.88495,0.58719
+12,ChineseMoneyPlant,0.79684,0.59439
+13,Chlorophytum comosum,0.76731,0.62251
+14,CrassulaPortulaca,0.55526,0.44616
+15,Croton,0.89043,0.61491
+16,Dieffenbachia,0.8334,0.73098
+17,Echeveria,0.62941,0.55493
+18,Epipremnum,0.57335,0.40108
+19,Euphorbiamilii,0.83435,0.68735
+20,FatsiaJaponica,0.91124,0.74283
+21,FicusElastica,0.70039,0.56232
+22,Ficusbenjamina,0.81827,0.59707
+23,Fiddle-leaf,0.88867,0.71238
+24,Hedera Helix,0.68524,0.57806
+25,Hypoestesphyllostachya,0.62023,0.50507
+26,Inch-Plant-Tradescantia-zebrina-,0.43629,0.28047
+27,Jade plant,0.6221,0.5093
+28,Kalanchoe,0.81029,0.64487
+29,Kalanchoesect Bryophyllum,0.93538,0.77378
+30,Maidenhair fern,0.92821,0.78364
+31,Mesembryanthemum cordifolium,0.81117,0.66194
+32,Monstera deliciosa,0.53308,0.34158
+33,Pachira,0.9101,0.58661
+34,Pachypodiumlamerei,0.83652,0.57174
+35,Pedilanthus,0.71602,0.58165
+36,Pelargonium graveolens,0.8832,0.84012
+37,Pelargonium hortorum,0.85829,0.71594
+38,Pelargonium xdomesticum,0.77498,0.67246
+39,Peperomia caperata,0.67162,0.42975
+40,Philippine-Evergreen-Aglaonema-Commutatum-,0.3204,0.20018
+41,Philodendron Hope Selloum,0.68032,0.4478
+42,Poinsettia,0.83793,0.65858
+43,PonytailPalm,0.90783,0.61514
+44,Pothos-Epipremnum-aureum-,0.45191,0.27605
+45,Rubber-Fig-Ficus-Elastica-,0.64411,0.4744
+46,Schefflera,0.65316,0.41865
+47,Snake-Plant-Dracaena-trifasciata-,0.23971,0.13609
+48,Solenostemon,0.59677,0.4018
+49,Spathiphyllum,0.80582,0.72557
+50,Spear-Plant-Dracaena-angolensis-,0.5216,0.2733
+51,Spider-Plant-Chloropythum-Comosum-,0.41322,0.24278
+52,Swiss Cheese Plant -Monstera Deliciosa-,0.67139,0.47031
+53,Syngonium,0.67682,0.51285
+54,Tradescantia fluminensis,0.65499,0.56683
+55,Unhealthy-Dehydration,0.22256,0.0917
+56,Unhealthy-Leaf-Curl,0.36379,0.12136
+57,Unhealthy-Mineral-Deficiency,0.14015,0.08562
+58,Unhealthy-Overwatering,0.1802,0.03913
+59,Unhealthy-Powdery-Mildew,0.68204,0.54942
+60,Unhealthy-Rust,0.01252,0.00504
+61,Unhealthy-Sunburn,0.08685,0.03826
+62,WaxBegonia,0.60152,0.39326
+63,White orchids,0.85519,0.62198
+64,Zebra haworthia,0.63049,0.38201
+65,anthurium,0.95384,0.82908
+66,leaf,0.93188,0.85387
+67,snake plant,0.69421,0.49771
+68,verbena,0.565,0.36776
+69,zz plant,0.72312,0.4502

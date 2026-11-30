@@ -1,0 +1,67 @@
+# Stage 8.5 — Full Training Configuration: Task 4A (Object / Leaf Detection — 70 Verified Atomic Classes)
+# Project: DaunKu AI
+# Status: Ready for Google Colab GPU execution (Baseline YOLOv8n, Non-Yellow 70 atomic classes)
+
+experiment:
+  name: stage8_5_task4a_detection_yolov8n
+  stage: "8.5"
+  task: leaf_detection_4a
+  description: >-
+    Baseline full training YOLOv8n (pretrained COCO, anchor-free) untuk Sub-eksperimen 4A:
+    70 kelas objek atomik terverifikasi (goletplant + Kopi + v3i; mengeksklusikan Yellow Disease
+    provisional 4B), input 640x640, 40 epoch dengan Early Stopping patience=10 dan close_mosaic=10,
+    auto-resume checkpoint di Google Drive, serta evaluasi Stage 6 Validation tanpa menyentuh Locked Test.
+  experiment_seed: 42
+  split_seed: 42
+  epochs: 40
+  early_stopping_patience: 10
+  evaluate_locked_test: false  # DILARANG keras pada Stage 8; hanya Stage 9
+
+data:
+  inner_train_manifest: artifacts/splits/task4_detection/task4a_inner_train.csv
+  inner_val_manifest: artifacts/splits/task4_detection/task4a_inner_val.csv
+  class_mapping_path: artifacts/splits/task4_detection/task4a_class_mapping.json
+  stage6_val_manifest: artifacts/splits/validation_manifest.csv
+  num_classes: 70
+  excluded_provisional_dataset: "A dataset of Yellow Disease in Horticultural Plant"
+  group_column: meta_component_id
+  expected_stage6_train_images: 23791
+  expected_stage6_val_images: 4251      # Steril selama training; dipakai pasca-training untuk evaluasi & det_conf
+  expected_stage6_test_images: 3933     # LOCKED — dilarang dibaca pada Stage 8
+
+model:
+  architecture: yolov8n
+  pretrained_weights: yolov8n.pt
+  input_size: 640
+  num_classes: 70
+
+training:
+  optimizer: AdamW
+  lr0: 1.0e-3
+  lrf: 0.01
+  weight_decay: 5.0e-4
+  warmup_epochs: 3.0
+  cos_lr: true
+  batch_size: 32                        # Fallback 16 jika VRAM < 10 GB
+  workers: 2
+  amp: true
+  close_mosaic: 10                      # Sesuai baseline_experiment_plan.md: matikan mosaic 10 epoch terakhir
+  resume_from_drive: true
+  augmentation:
+    # Hindari distorsi HSV ekstrem untuk kelas gejala v3i
+    fliplr: 0.5
+    flipud: 0.0
+    hsv_h: 0.01
+    hsv_s: 0.25
+    hsv_v: 0.20
+    mosaic: 1.0
+    scale: 0.4
+    translate: 0.1
+
+outputs:
+  drive_project_dir: /content/drive/MyDrive/DaunKu_AI/stage8_5_task4a_detection
+  run_name: yolov8n_4a
+  local_log_dir: reports/training_experiments
+  metrics_json: stage8_task4a_detection_metrics.json
+  per_class_csv: stage8_task4a_detection_per_class.csv
+  actual_config_yaml: stage8_task4a_detection_actual_config.yaml

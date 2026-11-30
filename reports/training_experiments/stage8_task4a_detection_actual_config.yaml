@@ -1,0 +1,22 @@
+stage: 8.5_task4a_detection
+model: yolov8n
+pretrained_weights: yolov8n.pt
+num_classes: 70
+input_size: 640
+max_epochs: 40
+epochs_completed: 39
+early_stopping_patience: 10
+close_mosaic: 10
+batch_size: 32
+optimizer: AdamW
+lr0: 0.001
+experiment_seed: 42
+gpu_name: Tesla T4
+gpu_vram_gb: 14.56
+python_version: 3.13.16
+torch_version: 2.14.1+cu130
+ultralytics_version: 8.4.220
+inner_train_images: 20145
+inner_val_images: 3646
+stage6_val_images: 4251
+locked_test_used: false
