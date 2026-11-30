@@ -1,0 +1,146 @@
+image_id,relative_path,true_species,pred_species,calibrated_confidence
+DAUNKU_039693,goletplant.v5i.tensorflow\train\TradescantiaFluminensisQuadricolour_34_jpg.rf.9ac550df303e987b7ba4a8ddeca43dd1.jpg,Tradescantia (Tradescantia fluminensis),Inch Plant (Tradescantia zebrina),0.99944
+DAUNKU_039692,goletplant.v5i.tensorflow\train\TradescantiaFluminensisQuadricolour_34_jpg.rf.04df238639012de136359a1fe317a020.jpg,Tradescantia (Tradescantia fluminensis),Inch Plant (Tradescantia zebrina),0.99944
+DAUNKU_039694,goletplant.v5i.tensorflow\train\TradescantiaFluminensisQuadricolour_34_jpg.rf.a6b1d79f705f3fc36dec8b1f246490ce.jpg,Tradescantia (Tradescantia fluminensis),Inch Plant (Tradescantia zebrina),0.99915
+DAUNKU_034702,goletplant.v5i.tensorflow\train\Pelargoniumxdomesticum_113_jpg.rf.b19f57c51c48c2a8cf57496abb61e3f1.jpg,Pelargonium xdomesticum,Pelargonium hortorum,0.99875
+DAUNKU_034700,goletplant.v5i.tensorflow\train\Pelargoniumxdomesticum_113_jpg.rf.a86ac23b87526b9224116b09b2fd264a.jpg,Pelargonium xdomesticum,Pelargonium hortorum,0.99856
+DAUNKU_022551,goletplant.v5i.tensorflow\train\CrassulaPortulaca_73_jpg.rf.fc06a45f5b70fd5c55f69afa1a77b9e4.jpg,CrassulaPortulaca,Chinese Money Plant (Pilea peperomioides),0.99841
+DAUNKU_019762,goletplant.v5i.tensorflow\train\Araucariaheterophylla_39_jpg.rf.83d404362d6150946a84785dfe1140a9.jpg,Araucaria heterophylla,Boston Fern (Nephrolepis exaltata),0.99831
+DAUNKU_019938,goletplant.v5i.tensorflow\train\b5eu4pm8o0pcnwjs0edvby5y20230314_134522_jpg.rf.5f0c6132839fdfb872990c1cbbe5f70e.jpg,Golden Pothos (Epipremnum aureum),Aglaonema (Aglaonema commutatum),0.9976
+DAUNKU_023030,goletplant.v5i.tensorflow\train\Croton_68_jpg.rf.3f4b3b7b3abc0f2eca46abef1c35259b.jpg,Spider Plant (Chlorophytum comosum),Croton,0.99638
+DAUNKU_023031,goletplant.v5i.tensorflow\train\Croton_68_jpg.rf.5c540e43921daff0e77645b861707cd9.jpg,Spider Plant (Chlorophytum comosum),Croton,0.99614
+DAUNKU_038259,goletplant.v5i.tensorflow\train\Solenostemon-63-_jpg.rf.2fc9968fb3ebcde89194916ef42532fa.jpg,Solenostemon,Golden Pothos (Epipremnum aureum),0.99612
+DAUNKU_023032,goletplant.v5i.tensorflow\train\Croton_68_jpg.rf.eeff817a3171320c184c08e4c7bf60ef.jpg,Spider Plant (Chlorophytum comosum),Croton,0.99595
+DAUNKU_022550,goletplant.v5i.tensorflow\train\CrassulaPortulaca_73_jpg.rf.603e8d5b53c6c3fdf97e9eee6d318bf1.jpg,CrassulaPortulaca,Chinese Money Plant (Pilea peperomioides),0.99577
+DAUNKU_069734,Plant Classification and Disease.v3i.tensorflow\train\20240925_141055_jpg.rf.dc84169c7d79be07d43cd7c8ff5b3808.jpg,Aglaonema (Aglaonema commutatum),Golden Pothos (Epipremnum aureum),0.99556
+DAUNKU_017323,goletplant.v5i.tensorflow\train\Adenium_64_jpg.rf.aba34746f200997e42dd7720f6bd5484.jpg,Adenium,Amaryllis,0.99548
+DAUNKU_034062,goletplant.v5i.tensorflow\train\Pelargoniumgraveolens_60_jpg.rf.abd928e6bc525db5ff5c9e542ec10110.jpg,Pelargonium graveolens,Hedera Helix,0.99543
+DAUNKU_069733,Plant Classification and Disease.v3i.tensorflow\train\20240925_141055_jpg.rf.9c8315a104484f83deed3d5513313150.jpg,Aglaonema (Aglaonema commutatum),Golden Pothos (Epipremnum aureum),0.99531
+DAUNKU_069735,Plant Classification and Disease.v3i.tensorflow\train\20240925_141055_jpg.rf.f77a3c0c8bed3ef734ccc693f2bc8226.jpg,Aglaonema (Aglaonema commutatum),Golden Pothos (Epipremnum aureum),0.99528
+DAUNKU_034880,goletplant.v5i.tensorflow\train\Pelargoniumxdomesticum_71_jpg.rf.78f0bebb5705b9956fae5887d7e87540.jpg,Pelargonium xdomesticum,Verbena,0.99483
+DAUNKU_034061,goletplant.v5i.tensorflow\train\Pelargoniumgraveolens_60_jpg.rf.7ab93a52fbf6250047a3951afb83d6af.jpg,Pelargonium graveolens,Hedera Helix,0.99464
+DAUNKU_034882,goletplant.v5i.tensorflow\train\Pelargoniumxdomesticum_71_jpg.rf.e462de02236f25cacde16835e544b442.jpg,Pelargonium xdomesticum,Verbena,0.99454
+DAUNKU_030130,goletplant.v5i.tensorflow\train\Kalanchoesect-Bryophyllum_148_jpg.rf.a525e47d886546a8ad7f876dbf73f926.jpg,Kalanchoesect Bryophyllum,Aloe Vera (Aloe barbadensis),0.9941
+DAUNKU_035274,goletplant.v5i.tensorflow\train\Peperomiacaperata_51_jpg.rf.028625a4298fed38d9db3fae24cd32b3.jpg,Peperomia caperata,Aglaonema (Aglaonema commutatum),0.99215
+DAUNKU_017324,goletplant.v5i.tensorflow\train\Adenium_64_jpg.rf.e6e8961e182aa5a2fdbf2d9fcdb70e03.jpg,Adenium,Amaryllis,0.9906
+DAUNKU_035720,goletplant.v5i.tensorflow\train\PhilodendronHopeSelloum_45_jpg.rf.cb3607e26730ef7618421990629ed54c.jpg,Philodendron Hope Selloum,FatsiaJaponica,0.9904
+DAUNKU_035275,goletplant.v5i.tensorflow\train\Peperomiacaperata_51_jpg.rf.92a4f5e49df5e8f4d44cb106cda3e486.jpg,Peperomia caperata,Aglaonema (Aglaonema commutatum),0.98892
+DAUNKU_028313,goletplant.v5i.tensorflow\train\IMG-20220918-WA0001_jpg.rf.490d2eac67eec3c7df1945b4c473a89f.jpg,Pachypodiumlamerei,Aloe Vera (Aloe barbadensis),0.9883
+DAUNKU_038261,goletplant.v5i.tensorflow\train\Solenostemon-63-_jpg.rf.83594cc6913337ce715fcb95996070f3.jpg,Solenostemon,Schefflera,0.98826
+DAUNKU_017322,goletplant.v5i.tensorflow\train\Adenium_64_jpg.rf.182db8ee91b5b2f9d6306dc44be7d766.jpg,Adenium,Amaryllis,0.98793
+DAUNKU_038953,goletplant.v5i.tensorflow\train\syngonium-podophyllum-arrowhead-plant-01-1140x1709_jpg.rf.682e18b73208dad7f3e1abc27c031221.jpg,Syngonium,Alocasia Frydek (Alocasia micholitziana),0.98711
+DAUNKU_034332,goletplant.v5i.tensorflow\train\Pelargoniumhortorum_149_jpg.rf.6bceaf8ec01dd66254897d16e3c6b4b8.jpg,Pelargonium hortorum,Hedera Helix,0.98657
+DAUNKU_016688,goletplant.v5i.tensorflow\train\1664183336-FFA34B0C-8FB7-427E-8830-38F08D2550AC_jpeg.rf.12724e8449b3f790171d8241f2db2912.jpg,Aglaonema (Aglaonema commutatum),Snake Plant (Dracaena trifasciata),0.98501
+DAUNKU_011445,"dataset for various disease detection of Rose ,Tagetes erecta  Hibiscus rosa-sinensis\Hibiscus rosa-sinensis\Bacterial Leaf or Spot\IMG_20241108_190029.jpg",Hibiscus (Hibiscus rosa-sinensis),Rose (Rosa),0.98476
+DAUNKU_069981,Plant Classification and Disease.v3i.tensorflow\train\20241108_085808_jpg.rf.58e2858e45b618c2f526076d0fec1aa0.jpg,Golden Pothos (Epipremnum aureum),Potato (Solanum tuberosum),0.9842
+DAUNKU_026412,goletplant.v5i.tensorflow\train\FicusElastica_175_jpg.rf.63bcda6351d58109c3951b77adede6de.jpg,Rubber Fig (Ficus elastica),ZZ Plant (Zamioculcas zamiifolia),0.97802
+DAUNKU_069980,Plant Classification and Disease.v3i.tensorflow\train\20241108_085808_jpg.rf.542994425b01fc34eecf06fe634cf5be.jpg,Golden Pothos (Epipremnum aureum),Potato (Solanum tuberosum),0.97721
+DAUNKU_030338,goletplant.v5i.tensorflow\train\Kalanchoesect-Bryophyllum_57_jpg.rf.7487663215c39ccdff74258603be4d16.jpg,Kalanchoesect Bryophyllum,Aloe Vera (Aloe barbadensis),0.97537
+DAUNKU_028482,goletplant.v5i.tensorflow\train\IMG_20220206_155132_jpg.rf.8f9164b76f2321c86455cec54dd388f8.jpg,Solenostemon,Pelargonium hortorum,0.97348
+DAUNKU_029228,goletplant.v5i.tensorflow\train\IMG_20230329_084107_jpg.rf.1caa16d05382769d88e5cea0635e9a42.jpg,Kalanchoe,Jade Plant (Crassula ovata),0.97078
+DAUNKU_069854,Plant Classification and Disease.v3i.tensorflow\train\20241002_131550_jpg.rf.72764e6e0cc352831b6d2cc171f25614.jpg,Monstera deliciosa,Pedilanthus,0.9682
+DAUNKU_016690,goletplant.v5i.tensorflow\train\1664183336-FFA34B0C-8FB7-427E-8830-38F08D2550AC_jpeg.rf.cd16f5e0af967fb2b938aa1c4e6eb8a1.jpg,Aglaonema (Aglaonema commutatum),Snake Plant (Dracaena trifasciata),0.96614
+DAUNKU_034701,goletplant.v5i.tensorflow\train\Pelargoniumxdomesticum_113_jpg.rf.aeff96e4a4b0de448498a090ed13e2a8.jpg,Pelargonium xdomesticum,Pelargonium hortorum,0.96576
+DAUNKU_028481,goletplant.v5i.tensorflow\train\IMG_20220206_155132_jpg.rf.368792fac29c9ed9a52d3a852fb85927.jpg,Solenostemon,Pelargonium hortorum,0.96447
+DAUNKU_029229,goletplant.v5i.tensorflow\train\IMG_20230329_084107_jpg.rf.b1fbc7762eecdaeac077df8e681b3fb7.jpg,Kalanchoe,Jade Plant (Crassula ovata),0.96282
+DAUNKU_038955,goletplant.v5i.tensorflow\train\syngonium-podophyllum-arrowhead-plant-01-1140x1709_jpg.rf.6a705bceef0c88b6106bb3e0a758d459.jpg,Syngonium,Alocasia Frydek (Alocasia micholitziana),0.96206
+DAUNKU_028314,goletplant.v5i.tensorflow\train\IMG-20220918-WA0001_jpg.rf.770b16535ac2541179a823b4fe2bd9a8.jpg,Pachypodiumlamerei,Aloe Vera (Aloe barbadensis),0.95859
+DAUNKU_029115,goletplant.v5i.tensorflow\train\IMG_20230325_152103_jpg.rf.ef8fd4cb68724bb622bace80c95975d7.jpg,Rubber Fig (Ficus elastica),Spathiphyllum,0.9583
+DAUNKU_022644,goletplant.v5i.tensorflow\train\Croton_10_jpg.rf.2990c8cb8118a824bedbe92cc55bbcb6.jpg,Croton,Aglaonema (Aglaonema commutatum),0.95625
+DAUNKU_035718,goletplant.v5i.tensorflow\train\PhilodendronHopeSelloum_45_jpg.rf.09cd469a6d5e894287d91ba7967d3a07.jpg,Philodendron Hope Selloum,FatsiaJaponica,0.95559
+DAUNKU_016689,goletplant.v5i.tensorflow\train\1664183336-FFA34B0C-8FB7-427E-8830-38F08D2550AC_jpeg.rf.6e2df3f02d71acd77efd1806f066a312.jpg,Aglaonema (Aglaonema commutatum),Snake Plant (Dracaena trifasciata),0.95398
+DAUNKU_030337,goletplant.v5i.tensorflow\train\Kalanchoesect-Bryophyllum_57_jpg.rf.5a3ca98e13602e690cb5c31fb0a53968.jpg,Kalanchoesect Bryophyllum,Aloe Vera (Aloe barbadensis),0.95312
+DAUNKU_029737,goletplant.v5i.tensorflow\train\Jadeplant_150_jpg.rf.2d452ff6a3a550579b56e06e40adfe61.jpg,Jade Plant (Crassula ovata),CrassulaPortulaca,0.95004
+DAUNKU_069979,Plant Classification and Disease.v3i.tensorflow\train\20241108_085808_jpg.rf.0fa145aad940391442b45fbe5534e170.jpg,Golden Pothos (Epipremnum aureum),Potato (Solanum tuberosum),0.94972
+DAUNKU_022645,goletplant.v5i.tensorflow\train\Croton_10_jpg.rf.8fe72631bc11b65db097c2944ab66093.jpg,Croton,Aglaonema (Aglaonema commutatum),0.94846
+DAUNKU_028473,goletplant.v5i.tensorflow\train\IMG_20220201_143036_jpg.rf.caf3ffa8e9ddfaa48ae0a9f6a4e95d4d.jpg,Snake Plant (Dracaena trifasciata),Spider Plant (Chlorophytum comosum),0.94637
+DAUNKU_034331,goletplant.v5i.tensorflow\train\Pelargoniumhortorum_149_jpg.rf.5868d4e91f797475d1ebff33f72d4a90.jpg,Pelargonium hortorum,Hedera Helix,0.94619
+DAUNKU_028472,goletplant.v5i.tensorflow\train\IMG_20220201_143036_jpg.rf.27133f63c4b25a2cad2d14287d8ba712.jpg,Snake Plant (Dracaena trifasciata),Spider Plant (Chlorophytum comosum),0.94531
+DAUNKU_035276,goletplant.v5i.tensorflow\train\Peperomiacaperata_51_jpg.rf.b9a1a10bcda9d6c6e2dc078aa28d1fe3.jpg,Peperomia caperata,Aglaonema (Aglaonema commutatum),0.93909
+DAUNKU_029738,goletplant.v5i.tensorflow\train\Jadeplant_150_jpg.rf.ef72d64324ac80cc7f1beac485f139c7.jpg,Jade Plant (Crassula ovata),CrassulaPortulaca,0.93751
+DAUNKU_028999,goletplant.v5i.tensorflow\train\IMG_20221223_191846_jpg.rf.f21a7fd034722480239e604929e4a6ac.jpg,Jade Plant (Crassula ovata),Bamboo,0.93568
+DAUNKU_028480,goletplant.v5i.tensorflow\train\IMG_20220206_155132_jpg.rf.13b901a55c870bca7e07dc58b95aa813.jpg,Solenostemon,Pelargonium hortorum,0.93416
+DAUNKU_038260,goletplant.v5i.tensorflow\train\Solenostemon-63-_jpg.rf.407dd977914382f24290e6da07eed127.jpg,Solenostemon,Golden Pothos (Epipremnum aureum),0.92785
+DAUNKU_039700,goletplant.v5i.tensorflow\train\TradescantiaFluminensisQuadricolour_37_jpg.rf.5e30f20dde165982e68a55d033689dfc.jpg,Tradescantia (Tradescantia fluminensis),Inch Plant (Tradescantia zebrina),0.92644
+DAUNKU_034881,goletplant.v5i.tensorflow\train\Pelargoniumxdomesticum_71_jpg.rf.7a32e4353b8e56cdb68e5dc1e03c8082.jpg,Pelargonium xdomesticum,Verbena,0.91941
+DAUNKU_018123,goletplant.v5i.tensorflow\train\AlocasiaMacrorrhizaLeaf2_jpg.rf.02821961bd8f3ccdd0526846dcc20a27.jpg,Alocasia Frydek (Alocasia micholitziana),Aloe Vera (Aloe barbadensis),0.91362
+DAUNKU_028315,goletplant.v5i.tensorflow\train\IMG-20220918-WA0001_jpg.rf.ee9fbd3be18d21e77f96402068dd55f3.jpg,Pachypodiumlamerei,Aloe Vera (Aloe barbadensis),0.90838
+DAUNKU_036953,goletplant.v5i.tensorflow\train\Schefflera_135_jpg.rf.eb73dc6af0f75e7caf0e705f2c2ef6c0.jpg,Schefflera,Ficusbenjamina,0.89774
+DAUNKU_033270,goletplant.v5i.tensorflow\train\Pachypodiumlamerei_81_jpg.rf.16da49b1a4cb7ec499eda4c3101b912b.jpg,Pachypodiumlamerei,PonytailPalm,0.89487
+DAUNKU_039859,goletplant.v5i.tensorflow\train\TradescantiaFluminensisQuadricolour_95_jpg.rf.9743613443cacf34c26c205f5d8f08ab.jpg,Tradescantia (Tradescantia fluminensis),Inch Plant (Tradescantia zebrina),0.88694
+DAUNKU_039701,goletplant.v5i.tensorflow\train\TradescantiaFluminensisQuadricolour_37_jpg.rf.63573a7d57fd977b09066a34f68bc415.jpg,Tradescantia (Tradescantia fluminensis),Inch Plant (Tradescantia zebrina),0.88518
+DAUNKU_035719,goletplant.v5i.tensorflow\train\PhilodendronHopeSelloum_45_jpg.rf.0bb572cb0a61375a72c06914db4cf743.jpg,Philodendron Hope Selloum,FatsiaJaponica,0.87701
+DAUNKU_016706,goletplant.v5i.tensorflow\train\1670322545_pibig-info-p-domashnii-tsvetok-s-bolshimi-listyami-kras-48_jpg.rf.5f7ef3912448b54154706d8359b89e29.jpg,Alocasia Frydek (Alocasia micholitziana),Syngonium,0.87658
+DAUNKU_036464,goletplant.v5i.tensorflow\train\PonytailPalm_139_jpg.rf.ba5ba19e98134c7337621528c9360943.jpg,PonytailPalm,Spider Plant (Chlorophytum comosum),0.87428
+DAUNKU_028468,goletplant.v5i.tensorflow\train\IMG_20220126_084157_jpg.rf.a86fcedbe5d950d6929ca96f1204b42c.jpg,Tradescantia (Tradescantia fluminensis),Snake Plant (Dracaena trifasciata),0.87035
+DAUNKU_018125,goletplant.v5i.tensorflow\train\AlocasiaMacrorrhizaLeaf2_jpg.rf.920b05e7d2e9b13a772842a6abf1734a.jpg,Alocasia Frydek (Alocasia micholitziana),Aloe Vera (Aloe barbadensis),0.86666
+DAUNKU_029062,goletplant.v5i.tensorflow\train\IMG_20230224_151456_jpg.rf.696aead94c72e9bc7c806d0878110791.jpg,Monstera deliciosa,ZZ Plant (Zamioculcas zamiifolia),0.86366
+DAUNKU_034421,goletplant.v5i.tensorflow\train\Pelargoniumhortorum_183_jpg.rf.3e593350e25691b43a30f2f1589773bf.jpg,Pelargonium hortorum,Kalanchoe,0.86148
+DAUNKU_033326,goletplant.v5i.tensorflow\train\Pedilanthus_105_jpg.rf.bcd59a7803cc1e86c466f4bf1c91127d.jpg,Pedilanthus,Aglaonema (Aglaonema commutatum),0.86038
+DAUNKU_039858,goletplant.v5i.tensorflow\train\TradescantiaFluminensisQuadricolour_95_jpg.rf.52f0c92a2db88339d0048f8c3e6d9a2e.jpg,Tradescantia (Tradescantia fluminensis),Inch Plant (Tradescantia zebrina),0.85646
+DAUNKU_011758,"dataset for various disease detection of Rose ,Tagetes erecta  Hibiscus rosa-sinensis\Hibiscus rosa-sinensis\Healthy Leaf\IMG_20241108_202118.jpg",Hibiscus (Hibiscus rosa-sinensis),Rose (Rosa),0.85563
+DAUNKU_028535,goletplant.v5i.tensorflow\train\IMG_20220421_094538_jpg.rf.8ed4c4c5e223b17edf08a906c1cad81d.jpg,Kalanchoe,Adenium,0.85185
+DAUNKU_038406,goletplant.v5i.tensorflow\train\Solenostemon32423423234324_jpg.rf.1969b7f9aca257f3ae15c4987dce591b.jpg,Solenostemon,CrassulaPortulaca,0.84914
+DAUNKU_016366,goletplant.v5i.tensorflow\test\Pelargoniumhortorum_166_jpg.rf.67c75adc306886be505ac8a15311f69a.jpg,Pelargonium hortorum,Pelargonium xdomesticum,0.84809
+DAUNKU_030339,goletplant.v5i.tensorflow\train\Kalanchoesect-Bryophyllum_57_jpg.rf.c6a3dd05d133d4ff995c3081d91af0cf.jpg,Kalanchoesect Bryophyllum,Aloe Vera (Aloe barbadensis),0.84472
+DAUNKU_034333,goletplant.v5i.tensorflow\train\Pelargoniumhortorum_149_jpg.rf.8e080b9b6003208154dfed738a99bb00.jpg,Pelargonium hortorum,Hedera Helix,0.83295
+DAUNKU_019761,goletplant.v5i.tensorflow\train\Araucariaheterophylla_39_jpg.rf.7dd9093b171911acfc4c4754b14d39a7.jpg,Araucaria heterophylla,Boston Fern (Nephrolepis exaltata),0.83062
+DAUNKU_020587,goletplant.v5i.tensorflow\train\BegoniaRex_154_jpg.rf.1ac84ad58c6eba75e2f6e7bb8fbd6657.jpg,BegoniaRex,Adenium,0.8229
+DAUNKU_038407,goletplant.v5i.tensorflow\train\Solenostemon32423423234324_jpg.rf.57404544cbefabd3c7f7488c86135dd7.jpg,Solenostemon,CrassulaPortulaca,0.76041
+DAUNKU_020027,goletplant.v5i.tensorflow\train\Bamboo_12_jpg.rf.f4169467e3ea4df93d15f05cdafc1de8.jpg,Bamboo,Pachira,0.74825
+DAUNKU_027115,goletplant.v5i.tensorflow\train\Fiddle-leaf_82_jpg.rf.7fcbab0858fc0a917eb7537727e9d528.jpg,Fiddle-leaf Fig (Ficus lyrata),Alocasia Frydek (Alocasia micholitziana),0.74427
+DAUNKU_033324,goletplant.v5i.tensorflow\train\Pedilanthus_105_jpg.rf.0202233d764249e16070ebcf1a908950.jpg,Pedilanthus,Aglaonema (Aglaonema commutatum),0.73967
+DAUNKU_017598,goletplant.v5i.tensorflow\train\Aglaonema_152_jpg.rf.44f61ed83d24088ef0e020a40095ebc3.jpg,Aglaonema (Aglaonema commutatum),Spider Plant (Chlorophytum comosum),0.71149
+DAUNKU_029116,goletplant.v5i.tensorflow\train\IMG_20230325_152103_jpg.rf.f053aa29d45c83eb106634c6995a0c55.jpg,Rubber Fig (Ficus elastica),Spathiphyllum,0.71079
+DAUNKU_072349,Plant Classification and Disease.v3i.tensorflow\valid\IMG_20241004_110238_jpg.rf.e3a507b7028fcaba706498526758dd9e.jpg,Dracaena angolensis,Aloe Vera (Aloe barbadensis),0.66914
+DAUNKU_028467,goletplant.v5i.tensorflow\train\IMG_20220126_084157_jpg.rf.86b4f72a5ea36a335550f1239ea9cf14.jpg,Tradescantia (Tradescantia fluminensis),Snake Plant (Dracaena trifasciata),0.66803
+DAUNKU_029063,goletplant.v5i.tensorflow\train\IMG_20230224_151456_jpg.rf.ad0986fed7423a67270cad626273eb8d.jpg,Monstera deliciosa,Bamboo,0.66695
+DAUNKU_024661,goletplant.v5i.tensorflow\train\Euphorbiamilii_121_jpg.rf.56b06fecd472b8d5fc84467e240c2133.jpg,Euphorbiamilii,Echeveria,0.66449
+DAUNKU_028536,goletplant.v5i.tensorflow\train\IMG_20220421_094538_jpg.rf.c5cf7a16ca9451142a418ff281672a29.jpg,Kalanchoe,Adenium,0.66009
+DAUNKU_040992,goletplant.v5i.tensorflow\train\Zebrahaworthia_129_jpg.rf.59095b4b2c178dca222e463669c1f72d.jpg,Zebra Haworthia (Haworthiopsis fasciata),Aloe Vera (Aloe barbadensis),0.65077
+DAUNKU_039225,goletplant.v5i.tensorflow\train\Syngonium_5_jpg.rf.b735199863e6cbaa51eccd9330c6d67a.jpg,Syngonium,Aglaonema (Aglaonema commutatum),0.64854
+DAUNKU_028381,goletplant.v5i.tensorflow\train\IMG_20210706_082052_jpg.rf.8028c9b9b62ecbf583f0fa231b54f2c2.jpg,Golden Pothos (Epipremnum aureum),Coffee (Coffea),0.64803
+DAUNKU_029119,goletplant.v5i.tensorflow\train\IMG_20230325_152129_jpg.rf.4c000e07d3705983c55e62ccb3c4a696.jpg,Pelargonium xdomesticum,Fiddle-leaf Fig (Ficus lyrata),0.64183
+DAUNKU_041586,goletplant.v5i.tensorflow\train\ZZPLANT_152_jpg.rf.f1389f312a3a69b33945b8a9e9b69b8f.jpg,ZZ Plant (Zamioculcas zamiifolia),Coffee (Coffea),0.63621
+DAUNKU_069333,Plant Classification and Disease.v3i.tensorflow\train\1189_jpg.rf.e685271894425052b40dac1a49aadddf.jpg,Aloe Vera (Aloe barbadensis),Snake Plant (Dracaena trifasciata),0.63375
+DAUNKU_033491,goletplant.v5i.tensorflow\train\Pedilanthus_25_jpg.rf.b6730cff5888e7e58434f50ba7c43a1c.jpg,Pedilanthus,Golden Pothos (Epipremnum aureum),0.63268
+DAUNKU_032480,goletplant.v5i.tensorflow\train\Pachira_117_jpg.rf.e52ed52065d6f5c7dd0a65d57fd49a12.jpg,Pachira,Schefflera,0.62711
+DAUNKU_029120,goletplant.v5i.tensorflow\train\IMG_20230325_152129_jpg.rf.ab2c3914f0e2c4195f32952197e51d10.jpg,Pelargonium xdomesticum,Mesembryanthemum cordifolium,0.62654
+DAUNKU_069331,Plant Classification and Disease.v3i.tensorflow\train\1189_jpg.rf.64cdf245bea2b933eb251dedc8abdb0f.jpg,Aloe Vera (Aloe barbadensis),Snake Plant (Dracaena trifasciata),0.60888
+DAUNKU_025473,goletplant.v5i.tensorflow\train\FatsiaJaponica_149_jpg.rf.904fd258cae71ec4368856caef39b4c5.jpg,FatsiaJaponica,Schefflera,0.60417
+DAUNKU_028534,goletplant.v5i.tensorflow\train\IMG_20220421_094538_jpg.rf.197b8272df5dcdf0dadb6a83019d0145.jpg,Kalanchoe,Adenium,0.60386
+DAUNKU_028998,goletplant.v5i.tensorflow\train\IMG_20221223_191846_jpg.rf.e015baa4f82ff2c9ef8caa6b41764fed.jpg,Jade Plant (Crassula ovata),Aloe Vera (Aloe barbadensis),0.60105
+DAUNKU_016707,goletplant.v5i.tensorflow\train\1670322545_pibig-info-p-domashnii-tsvetok-s-bolshimi-listyami-kras-48_jpg.rf.aaebe1774d9585e632550bac0f4b2cb3.jpg,Alocasia Frydek (Alocasia micholitziana),Syngonium,0.59705
+DAUNKU_033269,goletplant.v5i.tensorflow\train\Pachypodiumlamerei_81_jpg.rf.0f00f84818843cebebb51593aae3ca1c.jpg,Pachypodiumlamerei,PonytailPalm,0.58643
+DAUNKU_033492,goletplant.v5i.tensorflow\train\Pedilanthus_25_jpg.rf.bdd37df1e63aae58edfd3558f49e5791.jpg,Pedilanthus,Aglaonema (Aglaonema commutatum),0.57923
+DAUNKU_069332,Plant Classification and Disease.v3i.tensorflow\train\1189_jpg.rf.dea536a51cf1ad058a7dcd91dbe083f7.jpg,Aloe Vera (Aloe barbadensis),Snake Plant (Dracaena trifasciata),0.56777
+DAUNKU_034343,goletplant.v5i.tensorflow\train\Pelargoniumhortorum_152_jpg.rf.0a6a1783146fd567f287edfb986a3fc0.jpg,Pelargonium hortorum,Pelargonium xdomesticum,0.55149
+DAUNKU_020026,goletplant.v5i.tensorflow\train\Bamboo_12_jpg.rf.6e10a9d91d08439051bded4ff651fd3f.jpg,Bamboo,Pachira,0.54672
+DAUNKU_032405,goletplant.v5i.tensorflow\train\Monsteradeliciosa_91_jpg.rf.97af1a91a2689068f871917abb2dd9ec.jpg,Monstera deliciosa,CrassulaPortulaca,0.54386
+DAUNKU_028382,goletplant.v5i.tensorflow\train\IMG_20210706_082052_jpg.rf.bd924477dd2fa75e98108c41a03e233a.jpg,Golden Pothos (Epipremnum aureum),Coffee (Coffea),0.54142
+DAUNKU_032403,goletplant.v5i.tensorflow\train\Monsteradeliciosa_91_jpg.rf.2d4d0dba3ff60a9909595b0e65529168.jpg,Monstera deliciosa,CrassulaPortulaca,0.53624
+DAUNKU_020483,goletplant.v5i.tensorflow\train\BegoniaRex_119_jpg.rf.4cc6cfad7473e5660fba5c698bab0e90.jpg,BegoniaRex,Aglaonema (Aglaonema commutatum),0.52667
+DAUNKU_029121,goletplant.v5i.tensorflow\train\IMG_20230325_152129_jpg.rf.d78f6dbdea37b958f170993b04e652a8.jpg,Pelargonium xdomesticum,Mesembryanthemum cordifolium,0.52608
+DAUNKU_033493,goletplant.v5i.tensorflow\train\Pedilanthus_25_jpg.rf.d837cdd94079567bc6463b3451b11308.jpg,Pedilanthus,Golden Pothos (Epipremnum aureum),0.5194
+DAUNKU_028997,goletplant.v5i.tensorflow\train\IMG_20221223_191846_jpg.rf.ab01a6365f12bbc7f0927f9150967986.jpg,Jade Plant (Crassula ovata),Aloe Vera (Aloe barbadensis),0.51492
+DAUNKU_031288,goletplant.v5i.tensorflow\train\Maidenhairfern_61_jpg.rf.db18431c97ae67877071938e92a3629b.jpg,Maidenhair fern,CrassulaPortulaca,0.50679
+DAUNKU_033342,goletplant.v5i.tensorflow\train\Pedilanthus_114_jpg.rf.9646b19dbe73fd7cf0035acf919e0e5f.jpg,Pedilanthus,ZZ Plant (Zamioculcas zamiifolia),0.50282
+DAUNKU_029736,goletplant.v5i.tensorflow\train\Jadeplant_150_jpg.rf.26d7cebe1370f93f1a3d8724c84606f4.jpg,Jade Plant (Crassula ovata),CrassulaPortulaca,0.49762
+DAUNKU_030129,goletplant.v5i.tensorflow\train\Kalanchoesect-Bryophyllum_148_jpg.rf.58995c42ae38c1329ffded4484e2faca.jpg,Kalanchoesect Bryophyllum,Aloe Vera (Aloe barbadensis),0.49558
+DAUNKU_028466,goletplant.v5i.tensorflow\train\IMG_20220126_084157_jpg.rf.734bcb761ab64360b2a2b9feb7c7fa4f.jpg,Tradescantia (Tradescantia fluminensis),Snake Plant (Dracaena trifasciata),0.48384
+DAUNKU_027498,goletplant.v5i.tensorflow\train\HederaHelix_222_jpg.rf.cf2c0da338eb2c7c7307f11abb6dbb6c.jpg,Hedera Helix,Schefflera,0.45555
+DAUNKU_031287,goletplant.v5i.tensorflow\train\Maidenhairfern_61_jpg.rf.69b4961ac00562bb6876092957e3350a.jpg,Maidenhair fern,CrassulaPortulaca,0.44809
+DAUNKU_028380,goletplant.v5i.tensorflow\train\IMG_20210706_082052_jpg.rf.76460c79941ec0cdc011f1fc78e688b1.jpg,Golden Pothos (Epipremnum aureum),Rubber Fig (Ficus elastica),0.43779
+DAUNKU_033325,goletplant.v5i.tensorflow\train\Pedilanthus_105_jpg.rf.b9db6cbc442dad8e2f8ee82d8cd9143a.jpg,Pedilanthus,Aglaonema (Aglaonema commutatum),0.43751
+DAUNKU_041584,goletplant.v5i.tensorflow\train\ZZPLANT_152_jpg.rf.79ff0c973f3492a2503becffecb289f3.jpg,ZZ Plant (Zamioculcas zamiifolia),Golden Pothos (Epipremnum aureum),0.42567
+DAUNKU_016306,goletplant.v5i.tensorflow\test\Pachira_106_jpg.rf.ebe6fc5273dacc6b2ba442216e93edcd.jpg,Pachira,FatsiaJaponica,0.41842
+DAUNKU_038615,goletplant.v5i.tensorflow\train\Spathiphyllum_14_jpg.rf.f1aa24e9e1b9a59547417748371f8272.jpg,Spathiphyllum,Snake Plant (Dracaena trifasciata),0.40609
+DAUNKU_024662,goletplant.v5i.tensorflow\train\Euphorbiamilii_121_jpg.rf.abb58f2cdd08430ec08b218138864adc.jpg,Euphorbiamilii,White Orchid (Phalaenopsis),0.40045
+DAUNKU_038408,goletplant.v5i.tensorflow\train\Solenostemon32423423234324_jpg.rf.a4da4c7d262333044c20a1771950a44a.jpg,Solenostemon,CrassulaPortulaca,0.39038
+DAUNKU_032404,goletplant.v5i.tensorflow\train\Monsteradeliciosa_91_jpg.rf.5a97ef93ed9e33baba0baea991fe66c2.jpg,Monstera deliciosa,CrassulaPortulaca,0.3553
+DAUNKU_016346,goletplant.v5i.tensorflow\test\Pedilanthus_34_jpg.rf.282574a608a5c21c118be85ff163e2eb.jpg,Pedilanthus,Bamboo,0.3247
+DAUNKU_038614,goletplant.v5i.tensorflow\train\Spathiphyllum_14_jpg.rf.2a95fed6adb2f7229d3145bbb8036b6f.jpg,Spathiphyllum,Golden Pothos (Epipremnum aureum),0.32399
+DAUNKU_028991,goletplant.v5i.tensorflow\train\IMG_20221223_191705_jpg.rf.929493f69de9cf8e77dc12f1940647ef.jpg,Jade Plant (Crassula ovata),Pedilanthus,0.29339
+DAUNKU_026588,goletplant.v5i.tensorflow\train\FicusElastica_68_jpg.rf.7b554f17fc879132c3916d92df9be2f6.jpg,Rubber Fig (Ficus elastica),Schefflera,0.28846
+DAUNKU_070232,Plant Classification and Disease.v3i.tensorflow\train\345_jpg.rf.d05e675350822a8c2499c248a21fe3a3.jpg,Aloe Vera (Aloe barbadensis),CrassulaPortulaca,0.26419
+DAUNKU_041585,goletplant.v5i.tensorflow\train\ZZPLANT_152_jpg.rf.d0c95594edd1015d25156979ec87ee05.jpg,ZZ Plant (Zamioculcas zamiifolia),Potato (Solanum tuberosum),0.22886

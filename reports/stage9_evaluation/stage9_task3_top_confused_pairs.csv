@@ -1,0 +1,16 @@
+true_class,pred_class,count
+Fungal Leaf Spot (Diplocarpon rosae / Cercospora),None (Healthy),25
+Sunburn (Solar Scorching),Dehydration / Under-watering,11
+Fungal Leaf Spot (Diplocarpon rosae / Cercospora),Nutrient Deficiency (Chlorosis),10
+Nutrient Deficiency (Chlorosis),None (Healthy),9
+Fungal Infection,Insect Pest Damage,9
+Fungal Infection,Late Blight (Phytophthora infestans),8
+Insect Pest Damage,None (Healthy),8
+None (Healthy),Fungal Leaf Spot (Diplocarpon rosae / Cercospora),7
+Rust (Pucciniales),Sunburn (Solar Scorching),7
+Dehydration / Under-watering + Sunburn (Solar Scorching),Dehydration / Under-watering,6
+Viral Disease (Potato Virus),Insect Pest Damage,6
+Leaf Miner Damage (Liriomyza),Bacterial Spot (Xanthomonas),5
+Dehydration / Under-watering,Sunburn (Solar Scorching),5
+Fungal Leaf Spot (Diplocarpon rosae / Cercospora),Insect Pest Damage,5
+Insect Pest Damage,Fungal Leaf Spot (Diplocarpon rosae / Cercospora),4
