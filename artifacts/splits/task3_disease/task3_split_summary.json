@@ -1,0 +1,28 @@
+{
+  "stage": "8.4_task3_disease",
+  "seed": 42,
+  "num_classes": 50,
+  "stage6_train_total_images": 13107,
+  "excluded_train_only_images": 7,
+  "excluded_train_only_classes": [
+    "Dehydration / Under-watering + Leaf Curl (Abiotic / Viral)",
+    "Dehydration / Under-watering + Leaf Curl (Abiotic / Viral) + Over-watering / Root Rot Indication",
+    "Over-watering / Root Rot Indication + Rust (Pucciniales)"
+  ],
+  "represented_train_images": 13100,
+  "inner_train_images": 11152,
+  "inner_train_ratio": 0.8513,
+  "inner_train_classes": 50,
+  "inner_train_meta_components": 8710,
+  "inner_val_images": 1948,
+  "inner_val_ratio": 0.1487,
+  "inner_val_classes": 49,
+  "inner_val_meta_components": 1568,
+  "train_single_mc_classes_kept_in_inner_train": [
+    "Dehydration / Under-watering + Over-watering / Root Rot Indication"
+  ],
+  "stage6_val_images": 2788,
+  "stage6_val_classes": 50,
+  "meta_component_overlap": 0,
+  "locked_test_used": false
+}

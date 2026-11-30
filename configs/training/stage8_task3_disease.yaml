@@ -1,0 +1,108 @@
+# Stage 8.4 — Full Training Configuration: Task 3 (Disease / Symptom Diagnosis)
+# Project: DaunKu AI
+# Status: Ready for Google Colab GPU execution (Baseline EfficientNet-B0, 50 represented disease/symptom classes)
+
+experiment:
+  name: stage8_4_task3_disease_efficientnet_b0
+  stage: "8.4"
+  task: disease_diagnosis
+  description: >-
+    Baseline full training EfficientNet-B0 untuk klasifikasi 50 kelas penyakit/gejala daun yang
+    terwakili di seluruh split (3 kelas kombinasi train-only = 7 gambar dieksklusikan dari softmax 50 kelas),
+    menggunakan Effective-Number Weighted Focal Loss (gamma=2.0), AdamW + LinearWarmup(3ep) + CosineAnnealing(27ep),
+    Early Stopping patience=10 pada inner_val_macro_f1, local pre-resize cache, auto-resume checkpoint ke Drive,
+    serta post-training Temperature Scaling (val_cal) dan evaluasi validation (val_thresh) tanpa menyentuh Locked Test.
+  experiment_seed: 42
+  split_seed: 42
+  calibration_split_seed: 42
+  max_epochs: 30
+  early_stopping_patience: 10
+  early_stopping_metric: inner_val_macro_f1
+  evaluate_locked_test: false  # DILARANG keras pada Stage 8; hanya Stage 9
+
+data:
+  inner_train_manifest: artifacts/splits/task3_disease/task3_inner_train.csv
+  inner_val_manifest: artifacts/splits/task3_disease/task3_inner_val.csv
+  class_mapping_path: artifacts/splits/task3_disease/task3_class_mapping.json
+  stage6_val_manifest: artifacts/splits/validation_manifest.csv
+  num_classes: 50
+  excluded_train_only_classes:
+    - "Dehydration / Under-watering + Leaf Curl (Abiotic / Viral)"
+    - "Dehydration / Under-watering + Leaf Curl (Abiotic / Viral) + Over-watering / Root Rot Indication"
+    - "Over-watering / Root Rot Indication + Rust (Pucciniales)"
+  group_column: meta_component_id
+  expected_represented_train_images: 13100
+  expected_excluded_train_only_images: 7
+  expected_stage6_val_images: 2788       # Steril selama training; dipakai pasca-training untuk val_cal & val_thresh
+  expected_stage6_test_images: 2854      # LOCKED — dilarang dibaca pada Stage 8
+  local_preresize:
+    enabled: true
+    max_side: 384
+    cache_dir: /content/Dataset_resized_384
+
+model:
+  architecture: efficientnet_b0
+  pretrained: true
+  weights: IMAGENET1K_V1
+  input_size: 224
+  num_classes: 50
+
+training:
+  loss: WeightedFocalLoss
+  focal_gamma: 2.0
+  class_weighting:
+    enabled: true
+    strategy: effective_number_beta_0_99_clipped  # alpha_c = (1 - beta) / (1 - beta^n_c), normalized mean=1.0, max clip 6.0
+    beta: 0.99
+    max_weight_clip: 6.0
+  optimizer: AdamW
+  learning_rate: 2.0e-4
+  weight_decay: 1.0e-4
+  batch_size: 128                        # Aman di Tesla T4 14.56 GB (fallback 64 jika VRAM < 10 GB)
+  num_workers: 2
+  pin_memory: true
+  persistent_workers: true
+  prefetch_factor: 2
+  use_amp: true
+  resume_from_last_checkpoint: true
+  scheduler:
+    type: LinearWarmupCosineAnnealing
+    warmup_epochs: 3
+    cosine_epochs: 27
+    min_lr: 1.0e-6
+
+augmentation:
+  # Sesuai baseline_experiment_plan.md: hindari distorsi warna kuat agar tanda penyakit (klorosis/karat/bercak) terjaga
+  train:
+    random_resized_crop_scale: [0.80, 1.0]
+    random_horizontal_flip_p: 0.5
+    random_vertical_flip_p: 0.3
+    random_rotation_degrees: 15
+    color_jitter_enabled: false
+  val:
+    resize: 256
+    center_crop: 224
+  normalize:
+    mean: [0.485, 0.456, 0.406]
+    std: [0.229, 0.224, 0.225]
+
+calibration_and_validation:
+  calibration_method: temperature_scaling
+  split_method: StratifiedGroupKFold
+  n_splits: 2
+  group_column: meta_component_id
+  val_cal_fold: 0
+  val_thresh_fold: 1
+  ece_bins: 15
+
+outputs:
+  local_checkpoint_dir: models
+  local_log_dir: reports/training_experiments
+  drive_output_dir: /content/drive/MyDrive/DaunKu_AI/stage8_4_task3_disease
+  best_checkpoint_filename: stage8_task3_disease_efficientnet_b0_best.pt
+  last_checkpoint_filename: stage8_task3_disease_efficientnet_b0_last.pt
+  metrics_json: stage8_task3_disease_metrics.json
+  calibration_json: stage8_task3_disease_calibration.json
+  inner_val_per_class_csv: stage8_task3_disease_inner_val_per_class.csv
+  val_thresh_per_class_csv: stage8_task3_disease_val_thresh_per_class.csv
+  actual_config_yaml: stage8_task3_disease_actual_config.yaml
