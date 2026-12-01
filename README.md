@@ -11,11 +11,14 @@ DaunKu adalah aplikasi mobile untuk membantu pengguna merawat tanaman melalui id
 ```text
 daunku_ai/
 ├── artifacts/                # Inventaris JSON, canonical_manifest.csv, split Stage 6, & inner split Task 1–4A
-├── configs/                  # Pemetaan label kanonis (label_mapping.yaml) & konfigurasi training Stage 8
+├── configs/                  # label_mapping.yaml, training Stage 8, care_knowledge_base.yaml, & inference_config.yaml
 ├── notebooks/                # Notebook Colab GPU Stage 8.1–8.5 & evaluasi resmi Stage 9
-├── reports/                  # Laporan audit Stage 0–6.1, arsitektur Stage 7, log Stage 8, & evaluasi Stage 9
+├── reports/                  # Laporan audit Stage 0–6.1, arsitektur Stage 7, log Stage 8, evaluasi Stage 9, KB, & API
 ├── scripts/                  # Skrip Python mandiri untuk audit, pemetaan, splitting, & preparasi
-├── .gitignore                # Pengecualian dataset mentah, virtualenv, dan checkpoint (.pt)
+├── src/daunku_ai/            # Paket Python inti: models/, inference/, & api/ (FastAPI)
+├── tests/                    # Pengujian otomatis pipeline inferensi & endpoint FastAPI
+├── requirements.txt          # Dependensi Python inferensi & API
+├── .gitignore                # Pengecualian dataset mentah, virtualenv, dan checkpoint (/models/, *.pt)
 ├── DaunKu_Analisis_Dataset_dan_Rancangan_AI.md  # Dokumen analisis awal dataset
 ├── Rencana_Implementasi_AI_DaunKu.md           # Pedoman dan roadmap implementasi bertahap
 └── README.md                 # Dokumentasi repositori
@@ -23,9 +26,8 @@ daunku_ai/
 
 > **Catatan Pengelolaan Data, Bobot Model, & Branch:**
 > - Dataset mentah (~18,75–19,2 GB / 85.022 gambar) dikelola secara lokal pada direktori `Dataset/` dalam kondisi **read-only** dan dikecualikan dari pelacakan Git melalui `.gitignore`.
-> - File bobot model terlatih (`best.pt` / `last.pt` Stage 8) disimpan di Google Drive (`MyDrive/DaunKu_AI/`) dan dikecualikan dari Git melalui `.gitignore`.
-> - Branch **`main`** menyimpan seluruh hasil terintegrasi **Stage 0–9 (`COMPLETE`)**.
-> - Branch arsip **`stage8-task4-detection`** (akhir Stage 8) dan **`stage9-official-evaluation`** (akhir Stage 9) tetap dipertahankan sebagai referensi historis.
+> - File bobot model terlatih (`best.pt`) disimpan di Google Drive (`MyDrive/DaunKu_AI/`) dan diunduh ke `/models/` lokal saat menjalankan inferensi/API (dikecualikan dari Git melalui `.gitignore`).
+> - Branch **`main`** menyimpan seluruh hasil terintegrasi **Stage 0–12 (`COMPLETE`)**.
 
 ---
 
@@ -66,7 +68,7 @@ Seluruh model dilatih di Google Colab GPU (**Tesla T4**, `SPLIT_SEED = 42`, `EXP
 
 - **Natural-Background Holdout (`689` foto unik Marigold alami — *Zero-Shot*):** Task 2 mencapai **ROC-AUC `0.9770`**, **Balanced Acc `92,04%`** (thr `0.77`), **Accuracy `92,74%`**. Diagnostik OOD Task 1 mengonfirmasi *closed-set overconfidence* pada spesies di luar 68 kelas (perlu *uncertainty/OOD guard* pada Tahap 11).
 
-> **Catatan Status Implementasi:** Keempat model baseline sudah selesai dilatih dan dievaluasi secara resmi (Stage 8–9). Komponen **Care Knowledge Base (Tahap 10)**, **Pipeline Inferensi Lokal (Tahap 11)**, **API FastAPI (Tahap 12)**, dan **Integrasi Flutter `daunku_app` (Tahap 13)** adalah tahap pengembangan berikutnya.
+> **Catatan Status Implementasi:** Keempat model baseline, Care Knowledge Base, Pipeline Inferensi, dan REST API FastAPI (**Tahap 0–12**) sudah selesai diimplementasikan dan lulus pengujian otomatis (`6 passed`). Tahap tersisa adalah **Tahap 13 (Integrasi Flutter `daunku_app`)** dan **Tahap 14 (Model Card & Serah Terima)**.
 
 ---
 
@@ -89,14 +91,23 @@ Mengacu pada dokumen kerja [Rencana_Implementasi_AI_DaunKu.md](./Rencana_Impleme
   * **8.4 Task 3 Disease** (`notebooks/stage8_task3_disease.ipynb`) — `EfficientNet-B0` 50 kelas, *Weighted Focal Loss*, & *Temperature Scaling*.
   * **8.5 Task 4A Detection** (`notebooks/stage8_task4_detection.ipynb`) — `YOLOv8n` 70 kelas atomik terverifikasi (Non-Yellow).
 * [x] **Tahap 9 — Evaluasi Resmi Model (`STAGE 9 COMPLETE`):** Evaluasi *single-pass* 4 model frozen pada Locked Test Set & Natural-Background Holdout (`notebooks/stage9_official_test_evaluation.ipynb`, `reports/stage9_official_evaluation_report.md`, `reports/stage9_evaluation/`).
-* [ ] **Tahap 10 — Basis Pengetahuan Rekomendasi Perawatan (`configs/care_knowledge_base.yaml`, `reports/care_knowledge_sources.md`)** *(Tahap Berikutnya)*.
-* [ ] **Tahap 11 — Pipeline Inferensi Lokal (`src/daunku_ai/inference/`).**
-* [ ] **Tahap 12 — Layanan REST API FastAPI (`src/daunku_ai/api/`).**
-* [ ] **Tahap 13–14 — Integrasi Aplikasi Flutter (`daunku_app`) & Dokumentasi Serah Terima.**
+* [x] **Tahap 10 — Basis Pengetahuan Rekomendasi Perawatan (`COMPLETE`):** `configs/care_knowledge_base.yaml` (68 spesies, 50 kondisi/penyakit, 95 pasangan observasi, 6 status terminal) & `reports/care_knowledge_sources.md`.
+* [x] **Tahap 11 — Pipeline Inferensi Lokal (`COMPLETE`):** Paket `src/daunku_ai/models/` & `src/daunku_ai/inference/` (*single-pass* preprocessing, kalibrasi frozen, *Species-Aware Soft Gating*, uncertainty guard, & `tests/test_inference_pipeline.py`).
+* [x] **Tahap 12 — Layanan REST API FastAPI (`COMPLETE`):** `src/daunku_ai/api/app.py` (`GET /health`, `GET /model-info`, `POST /predict` in-memory only), `reports/api_documentation.md`, & `tests/test_api.py`.
+* [ ] **Tahap 13–14 — Integrasi Aplikasi Flutter (`daunku_app`) & Dokumentasi Serah Terima / Model Card.**
 
 ---
 
-## 🛠️ Skrip Audit Utama
+## 🛠️ Menjalankan Layanan API & Pengujian Lokal
+
+```powershell
+# 1. Jalankan seluruh tes otomatis (Pipeline Inferensi + API FastAPI)
+.\.venv\Scripts\pytest.exe -v tests/
+
+# 2. Jalankan server FastAPI lokal (dokumentasi Swagger di http://127.0.0.1:8000/docs)
+$env:PYTHONPATH = "src"
+.\.venv\Scripts\uvicorn.exe daunku_ai.api.app:app --host 127.0.0.1 --port 8000
+```
 
 Untuk mereproduksi audit integritas dataset atau split secara lokal (read-only terhadap `Dataset/`):
 
