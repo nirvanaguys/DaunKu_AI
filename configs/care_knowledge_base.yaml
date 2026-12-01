@@ -1,0 +1,1625 @@
+# Tahap 10 — Basis Pengetahuan Rekomendasi Perawatan Terstruktur (DaunKu AI)
+# Dipetakan langsung ke 68 spesies Task 1, 50 kelas gejala/penyakit Task 3, 95 pasangan observasi, & 6 status terminal.
+
+schema_version: 1.0.0
+stage: 10_care_knowledge_base
+global_disclaimer_id: Hasil analisis DaunKu AI merupakan estimasi awal berbasis ciri visual pada foto, bukan diagnosis
+  laboratorium pasti. Gejala visual serupa dapat disebabkan oleh patogen maupun faktor lingkungan berbeda. Hindari
+  penggunaan pestisida kimia sintetis tanpa verifikasi langsung bersama penyuluh pertanian atau ahli tanaman setempat.
+safety_policy:
+  separate_visual_prediction_from_care: true
+  prohibit_unverified_chemical_dosage: true
+  abstain_on_low_confidence_or_unsupported: true
+  preserve_exact_model_label_keys: true
+terminal_state_responses:
+  INVALID_INPUT:
+    kb_lookup_performed: false
+    recommendation_status: not_applicable
+    title_id: File Gambar Tidak Valid
+    message_id: Gambar tidak dapat diproses (format tidak didukung, rusak, atau ukuran/resolusi di luar batas).
+      Silakan unggah ulang foto daun/tanaman yang jelas.
+    general_steps:
+    - Gunakan format gambar JPG, JPEG, atau PNG yang tidak rusak.
+    - Pastikan foto fokus pada daun atau tanaman dengan pencahayaan cukup.
+  SPECIES_UNCERTAIN:
+    kb_lookup_performed: true
+    recommendation_status: abstained_low_species_confidence
+    title_id: Jenis Tanaman Belum Dapat Diidentifikasi dengan Yakin
+    message_id: Model belum cukup yakin mengenali jenis tanaman pada foto ini (atau tanaman berada di luar 68 spesies
+      yang didukung), sehingga rekomendasi perawatan spesifik tidak ditampilkan.
+    general_steps:
+    - Ambil ulang foto dari jarak dekat dengan fokus jelas pada bentuk helai daun dan pencahayaan alami merata.
+    - Hindari latar belakang yang terlalu ramai atau objek tanaman lain yang menumpuk dalam satu bingkai.
+    - Jika kondisi daun tampak layu/menguning, periksa terlebih dahulu kelembapan media tanam dan drainase pot secara
+      langsung.
+  OUT_OF_PATHOLOGY_SCOPE:
+    kb_lookup_performed: true
+    recommendation_status: general_species_care_only
+    title_id: Diagnosis Penyakit Spesifik Belum Didukung untuk Tanaman Ini
+    message_id: Jenis tanaman berhasil dikenali, namun basis data penyakit spesifik DaunKu saat ini baru mencakup
+      21 kategori tanaman. Berikut panduan perawatan umum sesuai kelompok tanaman Anda.
+    general_steps:
+    - Gunakan panduan perawatan preventif kelompok tanaman pada bagian care_group_profiles.
+    - Jika terlihat bercak atau hama, pisahkan sementara tanaman dari koleksi sehat dan amati perkembangan gejala.
+    - Konsultasikan ke komunitas/ahli tanaman hias atau penyuluh setempat bila gejala memburuk.
+  HEALTHY:
+    kb_lookup_performed: true
+    recommendation_status: available_preventive_care
+    title_id: Tanaman Terpantau Sehat secara Visual
+    message_id: Tidak ditemukan indikasi gejala penyakit yang kuat pada bagian daun yang terlihat di foto. Lanjutkan
+      perawatan preventif rutin sesuai kelompok tanaman.
+    general_steps:
+    - Ikuti panduan perawatan preventif sesuai care_group spesies tanaman.
+    - Tetap pantau sisi bawah daun dan pucuk muda secara berkala.
+  UNCERTAIN_DISEASE:
+    kb_lookup_performed: true
+    recommendation_status: abstained_uncertain_symptom
+    title_id: Terdeteksi Gejala pada Daun, Namun Penyebab Spesifik Belum Cukup Pasti
+    message_id: Daun menunjukkan tanda kurang sehat, tetapi kemiripan visual antar-gejala tinggi atau tingkat keyakinan
+      model belum melewati ambang aman. Rekomendasi spesifik ditahan untuk mencegah salah penanganan.
+    general_steps:
+    - Ambil foto ulang jarak dekat pada 1–2 helai daun yang menunjukkan gejala paling jelas (permukaan atas dan
+      bawah daun).
+    - 'Periksa tiga faktor dasar secara langsung: kelembapan media tanam (terlalu kering vs tergenang), paparan
+      terik matahari langsung, dan keberadaan hama kecil di balik daun.'
+    - Pisahkan sementara dari tanaman sehat dan hindari penyemprotan bahan kimia sebelum penyebabnya terkonfirmasi.
+  DISEASE_INDICATION:
+    kb_lookup_performed: true
+    recommendation_status: available_indication_care
+    title_id: Indikasi Gejala / Kondisi Daun Teridentifikasi
+    message_id: Ditemukan indikasi kondisi/gejala visual yang konsisten dengan cakupan tanaman. Gunakan langkah
+      perawatan kultural di bawah ini sebagai penanganan awal dan perhatikan peringatan kemiripan gejala.
+    general_steps:
+    - Baca gejala visual, kemungkinan penyebab, dan peringatan kemiripan sebelum melakukan tindakan.
+    - Utamakan sanitasi, pengaturan penyiraman/sirkulasi udara, dan pemantauan lanjutan.
+care_group_profiles:
+  succulent_arid:
+    group_name_id: Sukulen, Kaktus, & Tanaman Tahan Kering
+    general_healthy_care:
+    - Gunakan media tanam sangat porous (campuran pasir malang/pumice/sekam bakar) dengan lubang drainase lancar.
+    - 'Terapkan metode siram-kering (soak and dry): siram hanya ketika media benar-benar kering hingga ke bagian
+      bawah pot.'
+    - Berikan cahaya terang tidak langsung hingga sinar matahari pagi; hindari perubahan mendadak ke terik siang
+      ekstrem.
+    source_refs:
+    - RHS-HOUSEPLANTS
+    - UC-IPM-ABIOTIC
+  fern_humid:
+    group_name_id: Pakis & Tanaman Penyuka Kelembapan Tinggi
+    general_healthy_care:
+    - Jaga media tetap lembap merata namun tidak tergenang air (hindari media benar-benar kering kerontang).
+    - Tempatkan di area teduh terang (cahaya tersebar) dan jauhkan dari terik matahari langsung atau hembusan AC
+      kering.
+    - Pangkas ental/daun tua yang mengering di pangkal untuk menjaga sirkulasi udara.
+    source_refs:
+    - RHS-HOUSEPLANTS
+  orchid_epiphyte:
+    group_name_id: Anggrek Epifit (Phalaenopsis)
+    general_healthy_care:
+    - Gunakan media khusus epifit (pakis cacah, kulit pinus, atau arang) dengan aerasi akar tinggi; jangan gunakan
+      tanah padat.
+    - Siram pada pagi hari saat akar terlihat keperakan, dan pastikan tidak ada air menggenang di titik tumbuh (crown)
+      daun.
+    - Tempatkan di lokasi terang teduh dengan sirkulasi udara baik.
+    source_refs:
+    - RHS-HOUSEPLANTS
+  tropical_foliage_houseplant:
+    group_name_id: Tanaman Hias Daun Tropis Indoor/Semi-Outdoor
+    general_healthy_care:
+    - Tempatkan pada cahaya terang tidak langsung (bright indirect light) untuk menjaga warna daun dan mencegah
+      sunburn.
+    - Siram saat lapisan atas media (2–4 cm teratas) mulai mengering; buang air sisa di tatakan pot.
+    - Bersihkan debu pada permukaan daun secara berkala dengan kain lembap bersih dan jaga sirkulasi udara ruangan.
+    source_refs:
+    - RHS-HOUSEPLANTS
+    - UC-IPM-ABIOTIC
+  flowering_ornamental:
+    group_name_id: Tanaman Hias Bunga & Perdu Taman
+    general_healthy_care:
+    - Pastikan pencahayaan matahari cukup (minimal 4–6 jam sinar pagi untuk mawar, melati, dan kembang sepatu) dengan
+      sirkulasi udara terbuka.
+    - Siram langsung ke pangkal akar pada pagi hari; hindari membasahi tajuk daun di sore/malam hari agar tidak
+      memicu jamur.
+    - Lakukan pemangkasan sanitasi rutin pada ranting kering, daun tua, dan bunga layu.
+    source_refs:
+    - RHS-DISEASES
+    - UC-IPM-ORNAMENTALS
+  solanaceous_vegetable:
+    group_name_id: Hortikultura Solanaceae (Tomat, Kentang, Terung)
+    general_healthy_care:
+    - Jaga jarak tanam, gunakan ajir/penopang, dan pangkas tunas air/daun bawah tua untuk melancarkan sirkulasi
+      udara tajuk.
+    - Siram di zona perakaran (hindari cipratan tanah ke daun bawah; gunakan mulsa untuk menekan percikan spora
+      dari tanah).
+    - Terapkan rotasi tanaman dengan famili non-Solanaceae dan pantau bagian bawah daun secara rutin terhadap hama.
+    source_refs:
+    - FAO-IPM
+    - BALITSA-HORTI
+    - UC-IPM-VEG
+  annual_vegetable_crop:
+    group_name_id: Sayuran Buah, Kacang-Kacangan, & Tanaman Semusim
+    general_healthy_care:
+    - Gunakan benih sehat, media/bedengan berdrainase baik, dan pasang rambatan/para-para untuk pare atau kacang
+      panjang.
+    - Bersihkan gulma inang di sekitar pertanaman yang sering menjadi tempat persembunyian kutu kebul/vektor virus.
+    - Pantau pucuk muda dan balik daun secara berkala agar gejala hama atau bercak terdeteksi sejak dini.
+    source_refs:
+    - FAO-IPM
+    - BALITSA-HORTI
+    - CABI-CPC
+  woody_plantation_tree:
+    group_name_id: Tanaman Perkebunan & Pohon Tahunan (Kopi, Karet, Bambu, Araucaria)
+    general_healthy_care:
+    - Jaga sanitasi kebun/area tanam, drainase tanah, dan pemangkasan tajuk pemeliharaan agar kelembapan mikro tidak
+      berlebih.
+    - Berikan pemupukan berimbang sesuai fase tumbuh dan amati gugur daun abnormal pada pergantian musim.
+    - Kumpulkan dan musnahkan serasah daun yang menunjukkan bercak patogen berat agar tidak menjadi sumber inokulum.
+    source_refs:
+    - PUSLITKOKA-PERKEBUNAN
+    - CABI-CPC
+species_catalog:
+  Adenium:
+    class_idx: 0
+    care_group: succulent_arid
+    pathology_supported: false
+    supported_diseases: []
+  Aglaonema (Aglaonema commutatum):
+    class_idx: 1
+    care_group: tropical_foliage_houseplant
+    pathology_supported: true
+    supported_diseases:
+    - Sunburn (Solar Scorching)
+  Alocasia Frydek (Alocasia micholitziana):
+    class_idx: 2
+    care_group: tropical_foliage_houseplant
+    pathology_supported: false
+    supported_diseases: []
+  Aloe Vera (Aloe barbadensis):
+    class_idx: 3
+    care_group: succulent_arid
+    pathology_supported: true
+    supported_diseases:
+    - Dehydration / Under-watering
+    - Dehydration / Under-watering + Sunburn (Solar Scorching)
+    - Over-watering / Root Rot Indication
+    - Over-watering / Root Rot Indication + Rust (Pucciniales)
+    - Over-watering / Root Rot Indication + Sunburn (Solar Scorching)
+    - Rust (Pucciniales)
+    - Sunburn (Solar Scorching)
+  Amaryllis:
+    class_idx: 4
+    care_group: flowering_ornamental
+    pathology_supported: false
+    supported_diseases: []
+  Anthurium:
+    class_idx: 5
+    care_group: flowering_ornamental
+    pathology_supported: false
+    supported_diseases: []
+  Arabian Jasmine (Jasminum sambac):
+    class_idx: 6
+    care_group: flowering_ornamental
+    pathology_supported: true
+    supported_diseases:
+    - Anthracnose (Colletotrichum)
+    - Chlorosis (Nutrient / Abiotic)
+    - Insect Pest Damage
+    - Leaf Blight
+    - Leaf Desiccation / Dehydration
+    - Leaf Spot (Fungal / Bacterial)
+    - None (Healthy)
+  Araucaria heterophylla:
+    class_idx: 7
+    care_group: woody_plantation_tree
+    pathology_supported: false
+    supported_diseases: []
+  Bamboo:
+    class_idx: 8
+    care_group: woody_plantation_tree
+    pathology_supported: false
+    supported_diseases: []
+  BegoniaRex:
+    class_idx: 9
+    care_group: flowering_ornamental
+    pathology_supported: false
+    supported_diseases: []
+  Bitter Gourd (Momordica charantia):
+    class_idx: 10
+    care_group: annual_vegetable_crop
+    pathology_supported: true
+    supported_diseases:
+    - Downy Mildew
+    - Leaf curl (Mosaic virus)
+    - None (Healthy)
+    - bunchy top of bitter gourd
+  Boston Fern (Nephrolepis exaltata):
+    class_idx: 11
+    care_group: fern_humid
+    pathology_supported: false
+    supported_diseases: []
+  Bunny Ears Cactus (Opuntia microdasys):
+    class_idx: 12
+    care_group: succulent_arid
+    pathology_supported: false
+    supported_diseases: []
+  Chinese Money Plant (Pilea peperomioides):
+    class_idx: 13
+    care_group: tropical_foliage_houseplant
+    pathology_supported: false
+    supported_diseases: []
+  Coffee (Coffea):
+    class_idx: 14
+    care_group: woody_plantation_tree
+    pathology_supported: false
+    supported_diseases: []
+  CrassulaPortulaca:
+    class_idx: 15
+    care_group: succulent_arid
+    pathology_supported: false
+    supported_diseases: []
+  Croton:
+    class_idx: 16
+    care_group: tropical_foliage_houseplant
+    pathology_supported: false
+    supported_diseases: []
+  Dieffenbachia:
+    class_idx: 17
+    care_group: tropical_foliage_houseplant
+    pathology_supported: false
+    supported_diseases: []
+  Dracaena angolensis:
+    class_idx: 18
+    care_group: succulent_arid
+    pathology_supported: false
+    supported_diseases: []
+  Echeveria:
+    class_idx: 19
+    care_group: succulent_arid
+    pathology_supported: false
+    supported_diseases: []
+  Eggplant (Solanum melongena):
+    class_idx: 20
+    care_group: solanaceous_vegetable
+    pathology_supported: true
+    supported_diseases:
+    - Cercospora Leaf Spot
+    - Early blight
+    - Leaf curl
+    - None (Healthy)
+  Euphorbiamilii:
+    class_idx: 21
+    care_group: succulent_arid
+    pathology_supported: false
+    supported_diseases: []
+  FatsiaJaponica:
+    class_idx: 22
+    care_group: tropical_foliage_houseplant
+    pathology_supported: false
+    supported_diseases: []
+  Ficusbenjamina:
+    class_idx: 23
+    care_group: tropical_foliage_houseplant
+    pathology_supported: false
+    supported_diseases: []
+  Fiddle-leaf Fig (Ficus lyrata):
+    class_idx: 24
+    care_group: tropical_foliage_houseplant
+    pathology_supported: false
+    supported_diseases: []
+  Golden Pothos (Epipremnum aureum):
+    class_idx: 25
+    care_group: tropical_foliage_houseplant
+    pathology_supported: true
+    supported_diseases:
+    - Sunburn (Solar Scorching)
+  Hedera Helix:
+    class_idx: 26
+    care_group: tropical_foliage_houseplant
+    pathology_supported: false
+    supported_diseases: []
+  Hibiscus (Hibiscus rosa-sinensis):
+    class_idx: 27
+    care_group: flowering_ornamental
+    pathology_supported: true
+    supported_diseases:
+    - Bacterial Leaf Spot (Pseudomonas / Xanthomonas)
+    - None (Healthy)
+    - Nutrient Deficiency (Chlorosis)
+  Hypoestesphyllostachya:
+    class_idx: 28
+    care_group: tropical_foliage_houseplant
+    pathology_supported: false
+    supported_diseases: []
+  Inch Plant (Tradescantia zebrina):
+    class_idx: 29
+    care_group: tropical_foliage_houseplant
+    pathology_supported: false
+    supported_diseases: []
+  Jade Plant (Crassula ovata):
+    class_idx: 30
+    care_group: succulent_arid
+    pathology_supported: false
+    supported_diseases: []
+  Kalanchoe:
+    class_idx: 31
+    care_group: succulent_arid
+    pathology_supported: false
+    supported_diseases: []
+  Kalanchoesect Bryophyllum:
+    class_idx: 32
+    care_group: succulent_arid
+    pathology_supported: false
+    supported_diseases: []
+  Maidenhair fern:
+    class_idx: 33
+    care_group: fern_humid
+    pathology_supported: false
+    supported_diseases: []
+  Mesembryanthemum cordifolium:
+    class_idx: 34
+    care_group: succulent_arid
+    pathology_supported: false
+    supported_diseases: []
+  Monstera deliciosa:
+    class_idx: 35
+    care_group: tropical_foliage_houseplant
+    pathology_supported: true
+    supported_diseases:
+    - Dehydration / Under-watering
+    - Dehydration / Under-watering + Sunburn (Solar Scorching)
+    - Over-watering / Root Rot Indication + Sunburn (Solar Scorching)
+    - Sunburn (Solar Scorching)
+  Mung Bean (Vigna radiata):
+    class_idx: 36
+    care_group: annual_vegetable_crop
+    pathology_supported: true
+    supported_diseases:
+    - Healty leaf
+    - Leaf curll
+    - Mungbean Yellow Mosaic Virus (MYMV)
+    - caterpillars(Phaseolus vulgaris)
+  Okra (Abelmoschus esculentus):
+    class_idx: 37
+    care_group: annual_vegetable_crop
+    pathology_supported: true
+    supported_diseases:
+    - Cercospora Leaf Spot
+    - Healty leaf
+    - Leaf curl
+    - Yellow Vein Mosaic Virus (YVMV)
+  Pachira:
+    class_idx: 38
+    care_group: tropical_foliage_houseplant
+    pathology_supported: false
+    supported_diseases: []
+  Pachypodiumlamerei:
+    class_idx: 39
+    care_group: succulent_arid
+    pathology_supported: false
+    supported_diseases: []
+  Pedilanthus:
+    class_idx: 40
+    care_group: succulent_arid
+    pathology_supported: false
+    supported_diseases: []
+  Pelargonium graveolens:
+    class_idx: 41
+    care_group: flowering_ornamental
+    pathology_supported: false
+    supported_diseases: []
+  Pelargonium hortorum:
+    class_idx: 42
+    care_group: flowering_ornamental
+    pathology_supported: false
+    supported_diseases: []
+  Pelargonium xdomesticum:
+    class_idx: 43
+    care_group: flowering_ornamental
+    pathology_supported: false
+    supported_diseases: []
+  Peperomia caperata:
+    class_idx: 44
+    care_group: tropical_foliage_houseplant
+    pathology_supported: false
+    supported_diseases: []
+  Philodendron Hope Selloum:
+    class_idx: 45
+    care_group: tropical_foliage_houseplant
+    pathology_supported: false
+    supported_diseases: []
+  Poinsettia:
+    class_idx: 46
+    care_group: flowering_ornamental
+    pathology_supported: false
+    supported_diseases: []
+  PonytailPalm:
+    class_idx: 47
+    care_group: succulent_arid
+    pathology_supported: false
+    supported_diseases: []
+  Potato (Solanum tuberosum):
+    class_idx: 48
+    care_group: solanaceous_vegetable
+    pathology_supported: true
+    supported_diseases:
+    - Bacterial Infection
+    - Fungal Infection
+    - Insect Pest Damage
+    - Late Blight (Phytophthora infestans)
+    - Nematode Infestation
+    - None (Healthy)
+    - Viral Disease (Potato Virus)
+  Rose (Rosa):
+    class_idx: 49
+    care_group: flowering_ornamental
+    pathology_supported: true
+    supported_diseases:
+    - Fungal Leaf Spot (Diplocarpon rosae / Cercospora)
+    - Insect Pest Damage
+    - None (Healthy)
+    - Nutrient Deficiency (Chlorosis)
+  Rubber Fig (Ficus elastica):
+    class_idx: 50
+    care_group: tropical_foliage_houseplant
+    pathology_supported: true
+    supported_diseases:
+    - Over-watering / Root Rot Indication
+    - Over-watering / Root Rot Indication + Sunburn (Solar Scorching)
+    - Sunburn (Solar Scorching)
+  Rubber Tree (Hevea brasiliensis):
+    class_idx: 51
+    care_group: woody_plantation_tree
+    pathology_supported: true
+    supported_diseases:
+    - Anthracnose (Colletotrichum)
+    - Leaf Desiccation / Dry Leaf
+    - Leaf Spot (Fungal / Bacterial)
+    - None (Healthy)
+  Schefflera:
+    class_idx: 52
+    care_group: tropical_foliage_houseplant
+    pathology_supported: false
+    supported_diseases: []
+  Sesame (Sesamum indicum):
+    class_idx: 53
+    care_group: annual_vegetable_crop
+    pathology_supported: true
+    supported_diseases:
+    - Bacterial leaf spot (Pseudomonas sesami)
+    - Leaf curl
+    - None (Healthy)
+    - Sesame yellow mosaic virus (SYMV)
+    - caterpillars(Phaseolus vulgaris)
+  Snake Gourd (Trichosanthes cucumerina):
+    class_idx: 54
+    care_group: annual_vegetable_crop
+    pathology_supported: true
+    supported_diseases:
+    - Anthracnose (Colletotrichum spp.)
+    - Leaf Curl
+    - None (Healthy)
+    - Yellow Mosaic Virus
+  Snake Plant (Dracaena trifasciata):
+    class_idx: 55
+    care_group: succulent_arid
+    pathology_supported: true
+    supported_diseases:
+    - Sunburn (Solar Scorching)
+  Solenostemon:
+    class_idx: 56
+    care_group: tropical_foliage_houseplant
+    pathology_supported: false
+    supported_diseases: []
+  Spathiphyllum:
+    class_idx: 57
+    care_group: tropical_foliage_houseplant
+    pathology_supported: false
+    supported_diseases: []
+  Spider Plant (Chlorophytum comosum):
+    class_idx: 58
+    care_group: tropical_foliage_houseplant
+    pathology_supported: true
+    supported_diseases:
+    - Dehydration / Under-watering
+    - Dehydration / Under-watering + Leaf Curl (Abiotic / Viral)
+    - Dehydration / Under-watering + Leaf Curl (Abiotic / Viral) + Over-watering / Root Rot Indication
+    - Dehydration / Under-watering + Over-watering / Root Rot Indication
+    - Dehydration / Under-watering + Sunburn (Solar Scorching)
+    - Leaf Curl (Abiotic / Viral)
+    - Over-watering / Root Rot Indication
+    - Sunburn (Solar Scorching)
+  Syngonium:
+    class_idx: 59
+    care_group: tropical_foliage_houseplant
+    pathology_supported: false
+    supported_diseases: []
+  Tomato (Solanum lycopersicum):
+    class_idx: 60
+    care_group: solanaceous_vegetable
+    pathology_supported: true
+    supported_diseases:
+    - Bacterial Spot (Xanthomonas)
+    - Cercospora Leaf Mold
+    - Early Blight (Alternaria solani)
+    - Insect Pest Damage
+    - Late Blight (Phytophthora infestans)
+    - Leaf Miner Damage (Liriomyza)
+    - Leaf Mold (Passalora fulva)
+    - None (Healthy)
+    - Spider Mite Damage (Tetranychidae)
+    - Tomato Leaf Curl Virus (TYLCV)
+  Tradescantia (Tradescantia fluminensis):
+    class_idx: 61
+    care_group: tropical_foliage_houseplant
+    pathology_supported: false
+    supported_diseases: []
+  Verbena:
+    class_idx: 62
+    care_group: flowering_ornamental
+    pathology_supported: false
+    supported_diseases: []
+  WaxBegonia:
+    class_idx: 63
+    care_group: flowering_ornamental
+    pathology_supported: false
+    supported_diseases: []
+  White Orchid (Phalaenopsis):
+    class_idx: 64
+    care_group: orchid_epiphyte
+    pathology_supported: false
+    supported_diseases: []
+  Yardlong Bean (Vigna unguiculata subsp. sesquipedalis):
+    class_idx: 65
+    care_group: annual_vegetable_crop
+    pathology_supported: true
+    supported_diseases:
+    - Cercospora Leaf Spot
+    - Leaf Curl
+    - None (Healthy)
+    - Yelllow Mosaic virus
+  ZZ Plant (Zamioculcas zamiifolia):
+    class_idx: 66
+    care_group: tropical_foliage_houseplant
+    pathology_supported: false
+    supported_diseases: []
+  Zebra Haworthia (Haworthiopsis fasciata):
+    class_idx: 67
+    care_group: succulent_arid
+    pathology_supported: false
+    supported_diseases: []
+multi_species_pathology_scope:
+  Houseplants (Multi-Species):
+  - Dehydration / Under-watering
+  - Dehydration / Under-watering + Sunburn (Solar Scorching)
+  - Mineral Deficiency (Chlorosis)
+  - Powdery Mildew (Erysiphales)
+  - Rust (Pucciniales)
+  - Sunburn (Solar Scorching)
+condition_entries:
+  Anthracnose (Colletotrichum spp.):
+    class_idx: 0
+    display_name_id: Indikasi Antraknosa (Colletotrichum spp.)
+    category: fungal
+    locked_test_f1: 1.0
+    model_reliability_tier: high
+    supported_species:
+    - Snake Gourd (Trichosanthes cucumerina)
+    visual_symptoms: Bercak cokelat tua hingga kehitaman yang cenderung melebar mengikuti tulang atau tepi daun,
+      kadang disertai tepi kekuningan dan jaringan tengah yang mengering/rapuh.
+    possible_causes: &id001
+    - Infeksi jamur kelompok Colletotrichum spp. yang berkembang pesat pada kelembapan tinggi dan percikan air pada
+      tajuk.
+    care_actions: &id002
+    - Pangkas daun yang bergejala berat menggunakan gunting bersih (sterilkan bilah dengan alkohol 70% sebelum dan
+      sesudah pakai) lalu buang jauh dari area tanam.
+    - Ubah cara penyiraman menjadi langsung ke media/pangkal akar pada pagi hari; hindari membasahi daun.
+    - Perbaiki sirkulasi udara antar-tanaman dan kurangi kerimbunan tajuk yang terlalu rapat.
+    similarity_warning: Bercak nekrotik antraknosa dapat tampak mirip dengan bercak daun bakteri, luka bakar matahari
+      (sunburn), atau nekrosis akibat kelebihan pupuk.
+    when_to_escalate: Konsultasikan ke penyuluh pertanian atau ahli perlindungan tanaman setempat bila bercak menyebar
+      cepat ke pucuk/batang atau menyerang kebun produksi.
+    source_refs: &id003
+    - APS-COMPENDIA
+    - CABI-CPC
+    - PUSLITKOKA-PERKEBUNAN
+  Anthracnose (Colletotrichum):
+    class_idx: 1
+    display_name_id: Indikasi Antraknosa (Colletotrichum)
+    category: fungal
+    locked_test_f1: 1.0
+    model_reliability_tier: high
+    supported_species:
+    - Arabian Jasmine (Jasminum sambac)
+    - Rubber Tree (Hevea brasiliensis)
+    visual_symptoms: Bercak cokelat tua hingga kehitaman yang cenderung melebar mengikuti tulang atau tepi daun,
+      kadang disertai tepi kekuningan dan jaringan tengah yang mengering/rapuh.
+    possible_causes: *id001
+    care_actions: *id002
+    similarity_warning: Bercak nekrotik antraknosa dapat tampak mirip dengan bercak daun bakteri, luka bakar matahari
+      (sunburn), atau nekrosis akibat kelebihan pupuk.
+    when_to_escalate: Konsultasikan ke penyuluh pertanian atau ahli perlindungan tanaman setempat bila bercak menyebar
+      cepat ke pucuk/batang atau menyerang kebun produksi.
+    source_refs: *id003
+  Bacterial Infection:
+    class_idx: 2
+    display_name_id: Indikasi Infeksi Bakteri Daun
+    category: bacterial
+    locked_test_f1: 0.9524
+    model_reliability_tier: high
+    supported_species:
+    - Potato (Solanum tuberosum)
+    visual_symptoms: Bercak kecil basah (water-soaked) berwarna cokelat tua sampai hitam, sering bersudut mengikuti
+      pembuluh daun dan dikelilingi halo kuning.
+    possible_causes: &id004
+    - Indikasi infeksi bakteri patogen daun (seperti Xanthomonas spp. atau Pseudomonas spp.) yang menyebar lewat
+      cipratan air hujan/siraman dan alat pangkas.
+    care_actions: &id005
+    - Jangan memangkas atau memegang daun saat tanaman masih basah agar bakteri tidak berpindah ke daun sehat.
+    - Singkirkan daun terinfeksi berat saat kondisi tajuk kering dan cuci tangan serta sterilkan alat kerja.
+    - Hentikan penyiraman curah dari atas (overhead watering) dan pasang mulsa untuk mencegah cipratan tanah ke
+      daun bawah.
+    similarity_warning: Bercak bakteri sangat mirip secara visual dengan bercak jamur Cercospora/Alternaria pada
+      fase lanjut tanpa pemeriksaan laboratorium.
+    when_to_escalate: Hubungi penyuluh pertanian setempat jika bercak meluas disertai rontok daun masif atau mengenai
+      buah.
+    source_refs: &id006
+    - APS-COMPENDIA
+    - UC-IPM-VEG
+    - BALITSA-HORTI
+  Bacterial Leaf Spot (Pseudomonas / Xanthomonas):
+    class_idx: 3
+    display_name_id: Indikasi Bercak Daun Bakteri (Pseudomonas / Xanthomonas)
+    category: bacterial
+    locked_test_f1: 0.8235
+    model_reliability_tier: high
+    supported_species:
+    - Hibiscus (Hibiscus rosa-sinensis)
+    visual_symptoms: Bercak kecil basah (water-soaked) berwarna cokelat tua sampai hitam, sering bersudut mengikuti
+      pembuluh daun dan dikelilingi halo kuning.
+    possible_causes: *id004
+    care_actions: *id005
+    similarity_warning: Bercak bakteri sangat mirip secara visual dengan bercak jamur Cercospora/Alternaria pada
+      fase lanjut tanpa pemeriksaan laboratorium.
+    when_to_escalate: Hubungi penyuluh pertanian setempat jika bercak meluas disertai rontok daun masif atau mengenai
+      buah.
+    source_refs: *id006
+  Bacterial Spot (Xanthomonas):
+    class_idx: 4
+    display_name_id: Indikasi Bercak Bakteri (Xanthomonas)
+    category: bacterial
+    locked_test_f1: 0.9573
+    model_reliability_tier: high
+    supported_species:
+    - Tomato (Solanum lycopersicum)
+    visual_symptoms: Bercak kecil basah (water-soaked) berwarna cokelat tua sampai hitam, sering bersudut mengikuti
+      pembuluh daun dan dikelilingi halo kuning.
+    possible_causes: *id004
+    care_actions: *id005
+    similarity_warning: Bercak bakteri sangat mirip secara visual dengan bercak jamur Cercospora/Alternaria pada
+      fase lanjut tanpa pemeriksaan laboratorium.
+    when_to_escalate: Hubungi penyuluh pertanian setempat jika bercak meluas disertai rontok daun masif atau mengenai
+      buah.
+    source_refs: *id006
+  Bacterial leaf spot (Pseudomonas sesami):
+    class_idx: 5
+    display_name_id: Indikasi Bercak Daun Bakteri Wijen (Pseudomonas sesami)
+    category: bacterial
+    locked_test_f1: 1.0
+    model_reliability_tier: high
+    supported_species:
+    - Sesame (Sesamum indicum)
+    visual_symptoms: Bercak kecil basah (water-soaked) berwarna cokelat tua sampai hitam, sering bersudut mengikuti
+      pembuluh daun dan dikelilingi halo kuning.
+    possible_causes: *id004
+    care_actions: *id005
+    similarity_warning: Bercak bakteri sangat mirip secara visual dengan bercak jamur Cercospora/Alternaria pada
+      fase lanjut tanpa pemeriksaan laboratorium.
+    when_to_escalate: Hubungi penyuluh pertanian setempat jika bercak meluas disertai rontok daun masif atau mengenai
+      buah.
+    source_refs: *id006
+  Cercospora Leaf Mold:
+    class_idx: 6
+    display_name_id: Indikasi Kapang Daun Cercospora
+    category: fungal
+    locked_test_f1: 1.0
+    model_reliability_tier: high
+    supported_species:
+    - Tomato (Solanum lycopersicum)
+    visual_symptoms: Bercak bulat hingga tidak beraturan berwarna cokelat keabu-abuan dengan tepi lebih gelap, atau
+      bercak kekuningan di permukaan atas daun dengan lapisan beludru keabu-abuan/kecokelatan di sisi bawah daun.
+    possible_causes: &id007
+    - Indikasi jamur patogen daun (seperti Cercospora spp. atau Passalora fulva) yang dipicu kelembapan udara tinggi
+      dan sirkulasi udara buruk.
+    care_actions: &id008
+    - Tingkatkan ventilasi/sirkulasi udara (khususnya di greenhouse atau pertanaman rapat) dan pangkas daun bawah
+      yang terinfeksi.
+    - Siram hanya di pangkal tanaman pada pagi hari agar permukaan daun tetap kering.
+    - Bersihkan sisa daun gugur di permukaan media/tanah setelah panen atau pemangkasan.
+    similarity_warning: Gejala bercak dan kapang daun dapat menyerupai defisiensi hara mikro, bercak Alternaria,
+      atau embun bulu (downy mildew).
+    when_to_escalate: Jika infeksi meluas ke tajuk tengah-atas pada tanaman produksi, konsultasikan penanganan terpadu
+      ke petugas penyuluh pertanian.
+    source_refs: &id009
+    - APS-COMPENDIA
+    - BALITSA-HORTI
+    - UC-IPM-VEG
+  Cercospora Leaf Spot:
+    class_idx: 7
+    display_name_id: Indikasi Bercak Daun Cercospora
+    category: fungal
+    locked_test_f1: 1.0
+    model_reliability_tier: high
+    supported_species:
+    - Eggplant (Solanum melongena)
+    - Okra (Abelmoschus esculentus)
+    - Yardlong Bean (Vigna unguiculata subsp. sesquipedalis)
+    visual_symptoms: Bercak bulat hingga tidak beraturan berwarna cokelat keabu-abuan dengan tepi lebih gelap, atau
+      bercak kekuningan di permukaan atas daun dengan lapisan beludru keabu-abuan/kecokelatan di sisi bawah daun.
+    possible_causes: *id007
+    care_actions: *id008
+    similarity_warning: Gejala bercak dan kapang daun dapat menyerupai defisiensi hara mikro, bercak Alternaria,
+      atau embun bulu (downy mildew).
+    when_to_escalate: Jika infeksi meluas ke tajuk tengah-atas pada tanaman produksi, konsultasikan penanganan terpadu
+      ke petugas penyuluh pertanian.
+    source_refs: *id009
+  Chlorosis (Nutrient / Abiotic):
+    class_idx: 8
+    display_name_id: Klorosis / Daun Menguning (Hara / Abiotik)
+    category: abiotic
+    locked_test_f1: 1.0
+    model_reliability_tier: high
+    supported_species:
+    - Arabian Jasmine (Jasminum sambac)
+    visual_symptoms: Helai daun menguning (klorosis) baik merata maupun di antara tulang daun (interveinal chlorosis),
+      sementara bentuk daun relatif utuh tanpa koloni spora.
+    possible_causes: &id028
+    - Kekurangan atau ketidakseimbangan unsur hara (mis. nitrogen, zat besi, magnesium) atau pH media yang menghambat
+      penyerapan hara.
+    - Stres perakaran akibat drainase buruk, media terlalu padat, atau pencahayaan kurang.
+    care_actions: &id029
+    - Periksa kelembapan dan drainase media terlebih dahulu sebelum menambah pupuk (akar yang tergenang tidak mampu
+      menyerap hara meski dipupuk).
+    - Jika media sehat namun sudah lama tidak dipupuk, berikan pupuk makro-mikro lengkap dosis ringan/bertahap sesuai
+      anjuran kemasan.
+    - Evaluasi pH media dan ganti sebagian media tanam bila sudah terlalu padat atau berkerak garam.
+    similarity_warning: Klorosis akibat kekurangan hara sangat mirip dengan penuaan alami daun paling bawah, gejala
+      awal virus mosaik, atau kelebihan air (over-watering).
+    when_to_escalate: Bila klorosis terus menyebar ke pucuk muda dan disertai bercak/kerdil setelah koreksi media,
+      lakukan pemeriksaan lebih lanjut bersama ahli agronomi/penyuluh.
+    source_refs: &id030
+    - UC-IPM-ABIOTIC
+    - RHS-HOUSEPLANTS
+  Dehydration / Under-watering:
+    class_idx: 9
+    display_name_id: Indikasi Dehidrasi / Kurang Penyiraman
+    category: abiotic
+    locked_test_f1: 0.4
+    model_reliability_tier: moderate
+    supported_species:
+    - Aloe Vera (Aloe barbadensis)
+    - Houseplants (Multi-Species)
+    - Monstera deliciosa
+    - Spider Plant (Chlorophytum comosum)
+    visual_symptoms: Tepi atau ujung daun mengering kecokelatan (crispy), helai daun tampak kusam/keriput atau menggulung
+      ke dalam untuk mengurangi penguapan.
+    possible_causes: &id022
+    - Kekurangan pasokan air di zona perakaran (under-watering), udara terlalu kering/panas, atau media yang sudah
+      hidrofobik (air langsung lolos di pinggir pot).
+    care_actions: &id023
+    - Cek kelembapan media sedalam 3–5 cm; bila kering kerontang, siram perlahan hingga seluruh volume media basah
+      merata dan air keluar dari lubang bawah pot.
+    - Jauhkan tanaman dari hembusan langsung kipas panas/outdoor AC atau terik siang berlebih.
+    - Gunting/rapikan ujung daun yang sudah kering mati (jaringan cokelat kering tidak dapat hijau kembali) dengan
+      menyisakan sedikit batas tipis.
+    similarity_warning: Daun layu dan kering di tepi juga bisa terjadi akibat AKAR BUSUK karena kelebihan air (akar
+      rusak sehingga gagal menyerap air) atau penumpukan garam pupuk.
+    when_to_escalate: Jika media sebenarnya masih basah tetapi daun tetap layu/mengering, periksa kesehatan akar
+      terhadap kemungkinan busuk akar.
+    source_refs: &id024
+    - UC-IPM-ABIOTIC
+    - RHS-HOUSEPLANTS
+  Dehydration / Under-watering + Over-watering / Root Rot Indication:
+    class_idx: 10
+    display_name_id: Indikasi Stres Air Campuran (Dehidrasi & Risiko Busuk Akar)
+    category: multi_symptom_abiotic
+    locked_test_f1: 0.0
+    model_reliability_tier: low_abstain_recommended
+    supported_species:
+    - Spider Plant (Chlorophytum comosum)
+    visual_symptoms: Kombinasi beberapa tanda stres abiotik sekaligus pada daun (seperti tepi kering, bercak pucat
+      terbakar, daun menggulung, atau bagian pangkal menguning lembek).
+    possible_causes: &id010
+    - Kombinasi stres lingkungan mikro (fluktuasi ekstrem antara kekeringan dan penyiraman berlebih, disertai paparan
+      panas/matahari berlebih).
+    care_actions: &id011
+    - Lakukan pemeriksaan fisik langsung pada media tanam (kering vs becek) dan lokasi penempatan (paparan matahari
+      siang).
+    - 'Stabilkan lingkungan terlebih dahulu: pindahkan ke cahaya terang teduh, pastikan drainase pot lancar, dan
+      atur ulang jadwal siram berdasarkan cek kelembapan media.'
+    - Hindari pemberian pupuk dosis tinggi saat tanaman sedang mengalami stres lingkungan ganda.
+    similarity_warning: Label multi-gejala memiliki kemiripan visual tinggi antar-komponen abiotik dan sampel latih
+      terbatas; verifikasi kondisi media dan lokasi tanaman secara langsung sangat dianjurkan.
+    when_to_escalate: Ambil foto ulang yang fokus pada satu daun bergejala paling jelas serta periksa kondisi perakaran
+      bila gejala terus memburuk.
+    source_refs: &id012
+    - UC-IPM-ABIOTIC
+    - RHS-HOUSEPLANTS
+  Dehydration / Under-watering + Sunburn (Solar Scorching):
+    class_idx: 11
+    display_name_id: Indikasi Dehidrasi disertai Luka Bakar Matahari (Sunburn)
+    category: multi_symptom_abiotic
+    locked_test_f1: 0.0
+    model_reliability_tier: low_abstain_recommended
+    supported_species:
+    - Aloe Vera (Aloe barbadensis)
+    - Houseplants (Multi-Species)
+    - Monstera deliciosa
+    - Spider Plant (Chlorophytum comosum)
+    visual_symptoms: Kombinasi beberapa tanda stres abiotik sekaligus pada daun (seperti tepi kering, bercak pucat
+      terbakar, daun menggulung, atau bagian pangkal menguning lembek).
+    possible_causes: *id010
+    care_actions: *id011
+    similarity_warning: Label multi-gejala memiliki kemiripan visual tinggi antar-komponen abiotik dan sampel latih
+      terbatas; verifikasi kondisi media dan lokasi tanaman secara langsung sangat dianjurkan.
+    when_to_escalate: Ambil foto ulang yang fokus pada satu daun bergejala paling jelas serta periksa kondisi perakaran
+      bila gejala terus memburuk.
+    source_refs: *id012
+  Downy Mildew:
+    class_idx: 12
+    display_name_id: Indikasi Embun Bulu (Downy Mildew)
+    category: fungal
+    locked_test_f1: 1.0
+    model_reliability_tier: high
+    supported_species:
+    - Bitter Gourd (Momordica charantia)
+    visual_symptoms: Muncul lapisan tepung putih di permukaan daun (powdery mildew), bercak kuning bersudut dengan
+      bulu keabuan di bawah daun (downy mildew), atau bintil/pustula kecokelatan-jingga seperti karat (rust).
+    possible_causes: &id034
+    - Indikasi infeksi jamur obligat (Erysiphales, Peronosporales/Pseudoperonospora, atau Pucciniales) akibat kombinasi
+      kelembapan mikro dan sirkulasi udara kurang optimal.
+    care_actions: &id035
+    - Angkat dan buang daun yang paling parah terinfeksi secara hati-hati agar spora tidak banyak beterbangan ke
+      daun sehat.
+    - Perbaiki sirkulasi udara dan pencahayaan; hindari penempatan pot yang terlalu berdesakan.
+    - Jaga permukaan daun tetap kering saat menyiram.
+    similarity_warning: Endapan kapur air sadah, debu, kutu putih, atau luka sunburn/edema sukulen kadang tampak
+      menyerupai tepung putih atau bintik karat.
+    when_to_escalate: Jika gejala terus muncul pada daun baru meski lingkungan sudah diperbaiki, konsultasikan opsi
+      pengendalian aman ke penyuluh/toko pertanian resmi.
+    source_refs: &id036
+    - RHS-DISEASES
+    - APS-COMPENDIA
+    - UC-IPM-ORNAMENTALS
+  Early Blight (Alternaria solani):
+    class_idx: 13
+    display_name_id: Indikasi Bercak Kering / Early Blight (Alternaria solani)
+    category: fungal
+    locked_test_f1: 1.0
+    model_reliability_tier: high
+    supported_species:
+    - Tomato (Solanum lycopersicum)
+    visual_symptoms: Bercak cokelat tua pada daun yang lebih tua dengan pola lingkaran konsentris menyerupai papan
+      target (target-like rings), sering disertai jaringan kuning di sekeliling bercak.
+    possible_causes: &id013
+    - Indikasi jamur Alternaria spp. (mis. Alternaria solani) yang bertahan di sisa tanaman/tanah dan menginfeksi
+      daun bawah terlebih dahulu.
+    care_actions: &id014
+    - Pangkas daun bagian bawah yang menyentuh tanah atau menunjukkan bercak target, lalu musnahkan dari area kebun.
+    - Gunakan mulsa di permukaan bedengan/pot untuk menahan percikan tanah saat hujan atau penyiraman.
+    - Jaga nutrisi tanaman tetap seimbang dan lakukan rotasi tanaman pada musim tanam berikutnya.
+    similarity_warning: Bercak awal tanpa cincin konsentris jelas dapat tertukar dengan bercak Septoria, bercak
+      bakteri, atau hawar daun akhir (late blight).
+    when_to_escalate: Segera konsultasikan ke penyuluh pertanian bila lesi muncul pada batang utama atau buah.
+    source_refs: &id015
+    - APS-COMPENDIA
+    - UC-IPM-VEG
+    - BALITSA-HORTI
+  Early blight:
+    class_idx: 14
+    display_name_id: Indikasi Bercak Kering / Early Blight
+    category: fungal
+    locked_test_f1: 1.0
+    model_reliability_tier: high
+    supported_species:
+    - Eggplant (Solanum melongena)
+    visual_symptoms: Bercak cokelat tua pada daun yang lebih tua dengan pola lingkaran konsentris menyerupai papan
+      target (target-like rings), sering disertai jaringan kuning di sekeliling bercak.
+    possible_causes: *id013
+    care_actions: *id014
+    similarity_warning: Bercak awal tanpa cincin konsentris jelas dapat tertukar dengan bercak Septoria, bercak
+      bakteri, atau hawar daun akhir (late blight).
+    when_to_escalate: Segera konsultasikan ke penyuluh pertanian bila lesi muncul pada batang utama atau buah.
+    source_refs: *id015
+  Fungal Infection:
+    class_idx: 15
+    display_name_id: Indikasi Infeksi Jamur Daun
+    category: fungal
+    locked_test_f1: 0.8465
+    model_reliability_tier: high
+    supported_species:
+    - Potato (Solanum tuberosum)
+    visual_symptoms: Bercak melingkar hingga menyatu berwarna cokelat/hitam (seperti black spot pada mawar) yang
+      sering diikuti menguningnya helai daun di sekitar bercak dan gugur daun dini.
+    possible_causes: &id016
+    - Indikasi infeksi jamur bercak/hawar daun (mis. Diplocarpon rosae, Cercospora, atau patogen bercak daun lain)
+      yang aktif saat daun sering basah lebih dari beberapa jam.
+    care_actions: &id017
+    - Kumpulkan daun yang sudah gugur di bawah tanaman maupun daun berbercak berat di ranting, lalu buang dari taman.
+    - Siram hanya ke pangkal tanah di pagi hari dan pangkas cabang yang saling menyilang agar sinar matahari masuk
+      ke tengah tajuk.
+    - Sterilkan gunting pangkas setiap berpindah tanaman.
+    similarity_warning: Pada mawar dan tanaman hias, bercak jamur awal sering mirip dengan defisiensi unsur hara,
+      bekas gigitan hama, atau penuaan daun bawah alami.
+    when_to_escalate: Bila defoliasi (rontok daun) terjadi berulang dan melemahkan tanaman, konsultasikan dengan
+      ahli tanaman hias atau penyuluh setempat.
+    source_refs: &id018
+    - RHS-DISEASES
+    - UC-IPM-ORNAMENTALS
+    - APS-COMPENDIA
+  Fungal Leaf Spot (Diplocarpon rosae / Cercospora):
+    class_idx: 16
+    display_name_id: Indikasi Bercak Daun Jamur Mawar (Black Spot / Cercospora)
+    category: fungal
+    locked_test_f1: 0.6154
+    model_reliability_tier: moderate
+    supported_species:
+    - Rose (Rosa)
+    visual_symptoms: Bercak melingkar hingga menyatu berwarna cokelat/hitam (seperti black spot pada mawar) yang
+      sering diikuti menguningnya helai daun di sekitar bercak dan gugur daun dini.
+    possible_causes: *id016
+    care_actions: *id017
+    similarity_warning: Pada mawar dan tanaman hias, bercak jamur awal sering mirip dengan defisiensi unsur hara,
+      bekas gigitan hama, atau penuaan daun bawah alami.
+    when_to_escalate: Bila defoliasi (rontok daun) terjadi berulang dan melemahkan tanaman, konsultasikan dengan
+      ahli tanaman hias atau penyuluh setempat.
+    source_refs: *id018
+  Healty leaf:
+    class_idx: 17
+    display_name_id: 'Daun Sehat (Label Sumber: Healty leaf)'
+    category: healthy
+    locked_test_f1: 0.96
+    model_reliability_tier: high
+    supported_species:
+    - Mung Bean (Vigna radiata)
+    - Okra (Abelmoschus esculentus)
+    visual_symptoms: Permukaan helai daun tampak segar, warna hijau/variegata normal sesuai karakter spesies, tanpa
+      bercak nekrotik, keriting patologis, atau koloni hama yang mencolok.
+    possible_causes: &id031
+    - Kondisi fisiologis tanaman terpantau normal pada sisi daun yang terlihat di foto.
+    care_actions: &id032
+    - Pertahankan pola penyiraman, pencahayaan, dan sirkulasi udara sesuai kebutuhan jenis tanaman.
+    - Lakukan pemeriksaan rutin seminggu sekali pada bagian balik daun dan pucuk muda sebagai langkah pencegahan
+      dini.
+    - Jaga kebersihan media tanam dari gulma serta daun gugur yang membusuk.
+    similarity_warning: Gejala penyakit tahap sangat awal, masalah akar di dalam media, atau hama mikro di balik
+      daun bisa belum terlihat dari satu sudut foto.
+    when_to_escalate: Jika tanaman tetap tampak layu menyeluruh, pertumbuhan terhenti, atau muncul gejala baru dalam
+      beberapa hari ke depan, periksa kondisi akar dan ambil foto ulang dari dekat.
+    source_refs: &id033
+    - FAO-IPM
+    - RHS-HOUSEPLANTS
+  Insect Pest Damage:
+    class_idx: 18
+    display_name_id: Indikasi Kerusakan Serangga Hama
+    category: pest
+    locked_test_f1: 0.9235
+    model_reliability_tier: high
+    supported_species:
+    - Arabian Jasmine (Jasminum sambac)
+    - Potato (Solanum tuberosum)
+    - Rose (Rosa)
+    - Tomato (Solanum lycopersicum)
+    visual_symptoms: Lubang gigitan tidak beraturan pada helai daun (ulat/kumbang), alur liang putih berliku di
+      dalam jaringan daun (pengorok daun/leaf miner), atau bintik-bintik kuning halus (stippling) dan jaring tipis
+      (tungau/spider mite).
+    possible_causes: &id025
+    - Serangan organisme pengganggu tanaman (serangga pemakan daun, larva Liriomyza, tungau Tetranychidae, atau
+      organisme perakaran seperti nematoda).
+    care_actions: &id026
+    - Periksa sisi bawah daun secara teliti; ambil ulat atau daun dengan liang pengorok berat secara mekanis (manual).
+    - Untuk gejala tungau pada tanaman tahan air, semprot pelan sisi bawah daun dengan air bersih di pagi hari untuk
+      mengurangi debu dan populasi tungau, serta jaga kelembapan lingkungan.
+    - Pasang perangkap likat kuning untuk memantau serangga dewasa pengorok daun dan jaga kebersihan gulma sekitar.
+    similarity_warning: Lubang atau bercak kering lama akibat benturan fisik/angin atau bercak jamur yang jaringannya
+      rontok (shot-hole) dapat tampak mirip dengan bekas gigitan hama.
+    when_to_escalate: Jika populasi hama meningkat cepat melampaui ambang kendali mekanis (atau diduga nematoda
+      perakaran yang menyebabkan layu siang hari), konsultasikan ke penyuluh pertanian setempat.
+    source_refs: &id027
+    - FAO-IPM
+    - UC-IPM-VEG
+    - BALITSA-HORTI
+  Late Blight (Phytophthora infestans):
+    class_idx: 19
+    display_name_id: Indikasi Hawar Daun Akhir / Late Blight (Phytophthora infestans)
+    category: fungal
+    locked_test_f1: 0.879
+    model_reliability_tier: high
+    supported_species:
+    - Potato (Solanum tuberosum)
+    - Tomato (Solanum lycopersicum)
+    visual_symptoms: Bercak besar tidak beraturan tampak basah kehijauan gelap hingga cokelat kehitaman yang meluas
+      sangat cepat pada daun dan tangkai; pada udara lembap dapat muncul lapisan putih tipis di tepi bawah lesi.
+    possible_causes:
+    - Indikasi patogen oomiset Phytophthora infestans yang sangat agresif pada cuaca sejuk-lembap atau musim hujan.
+    care_actions:
+    - Isolasi dan singkirkan bagian tanaman yang terinfeksi segera dalam kantong tertutup (jangan dijadikan kompos
+      terbuka).
+    - Hindari penyiraman kabut/curah sama sekali dan maksimalkan drainase serta jarak antar-tanaman.
+    - Pantau tanaman Solanaceae (tomat/kentang) di sekitarnya setiap hari karena penyebaran spora melalui angin/air
+      sangat cepat.
+    similarity_warning: Lesi gelap basah dapat mirip dengan busuk bakteri lanjut atau kerusakan fisik/embun beku.
+    when_to_escalate: KARENA SIFATNYA MENULAR CEPAT pada tomat dan kentang, segera hubungi penyuluh pertanian setempat
+      untuk konfirmasi lapangan.
+    source_refs:
+    - APS-COMPENDIA
+    - CABI-CPC
+    - BALITSA-HORTI
+  Leaf Blight:
+    class_idx: 20
+    display_name_id: Indikasi Hawar Daun (Leaf Blight)
+    category: fungal
+    locked_test_f1: 1.0
+    model_reliability_tier: high
+    supported_species:
+    - Arabian Jasmine (Jasminum sambac)
+    visual_symptoms: Bercak melingkar hingga menyatu berwarna cokelat/hitam (seperti black spot pada mawar) yang
+      sering diikuti menguningnya helai daun di sekitar bercak dan gugur daun dini.
+    possible_causes: *id016
+    care_actions: *id017
+    similarity_warning: Pada mawar dan tanaman hias, bercak jamur awal sering mirip dengan defisiensi unsur hara,
+      bekas gigitan hama, atau penuaan daun bawah alami.
+    when_to_escalate: Bila defoliasi (rontok daun) terjadi berulang dan melemahkan tanaman, konsultasikan dengan
+      ahli tanaman hias atau penyuluh setempat.
+    source_refs: *id018
+  Leaf Curl:
+    class_idx: 21
+    display_name_id: Indikasi Daun Keriting (Leaf Curl)
+    category: viral
+    locked_test_f1: 0.9677
+    model_reliability_tier: high
+    supported_species:
+    - Snake Gourd (Trichosanthes cucumerina)
+    - Yardlong Bean (Vigna unguiculata subsp. sesquipedalis)
+    visual_symptoms: Pola belang kuning-hijau (mosaik) atau tulang daun menguning terang (yellow vein), daun mengeriting/menggulung
+      ke atas atau mengecil kerdil (bunchy/cupping), serta pertumbuhan pucuk terhambat.
+    possible_causes: &id019
+    - 'Indikasi infeksi virus tanaman (mis. Begomovirus: TYLCV, MYMV, YVMV, SYMV, atau virus kentang) yang umumnya
+      ditularkan serangga vektor seperti kutu kebul (whitefly) atau kutu daun (aphid).'
+    care_actions: &id020
+    - Isolasi tanaman bergejala dari tanaman sehat sejenis karena infeksi virus sistemik pada jaringan tanaman tidak
+      dapat disembuhkan dengan penyiraman atau pupuk.
+    - Periksa balik daun terhadap serangga vektor (kutu kebul/kutu daun); pasang perangkap likat kuning (yellow
+      sticky trap) dan bersihkan gulma inang di sekitar area tanam.
+    - Cuci tangan dan sterilkan alat pangkas agar cairan tanaman bergejala tidak menulari tanaman sehat.
+    similarity_warning: 'PERINGATAN PENTING: Daun keriting dan menguning juga sangat sering disebabkan oleh tungau
+      mikro, stres panas/kekeringan, keracunan herbisida, atau kekurangan hara mikro (bukan selalu virus).'
+    when_to_escalate: Jangan terburu-buru mencabut seluruh kebun sebelum memastikan gejala bersama penyuluh pertanian
+      setempat, terutama jika hanya 1–2 daun pucuk yang tampak menggulung.
+    source_refs: &id021
+    - FAO-IPM
+    - CABI-CPC
+    - BALITSA-HORTI
+  Leaf Curl (Abiotic / Viral):
+    class_idx: 22
+    display_name_id: Indikasi Daun Menggulung / Keriting (Abiotik atau Virus)
+    category: viral
+    locked_test_f1: 0.9333
+    model_reliability_tier: high
+    supported_species:
+    - Spider Plant (Chlorophytum comosum)
+    visual_symptoms: Pola belang kuning-hijau (mosaik) atau tulang daun menguning terang (yellow vein), daun mengeriting/menggulung
+      ke atas atau mengecil kerdil (bunchy/cupping), serta pertumbuhan pucuk terhambat.
+    possible_causes: *id019
+    care_actions: *id020
+    similarity_warning: 'PERINGATAN PENTING: Daun keriting dan menguning juga sangat sering disebabkan oleh tungau
+      mikro, stres panas/kekeringan, keracunan herbisida, atau kekurangan hara mikro (bukan selalu virus).'
+    when_to_escalate: Jangan terburu-buru mencabut seluruh kebun sebelum memastikan gejala bersama penyuluh pertanian
+      setempat, terutama jika hanya 1–2 daun pucuk yang tampak menggulung.
+    source_refs: *id021
+  Leaf Desiccation / Dehydration:
+    class_idx: 23
+    display_name_id: Indikasi Pengeringan Daun / Dehidrasi
+    category: abiotic
+    locked_test_f1: 1.0
+    model_reliability_tier: high
+    supported_species:
+    - Arabian Jasmine (Jasminum sambac)
+    visual_symptoms: Tepi atau ujung daun mengering kecokelatan (crispy), helai daun tampak kusam/keriput atau menggulung
+      ke dalam untuk mengurangi penguapan.
+    possible_causes: *id022
+    care_actions: *id023
+    similarity_warning: Daun layu dan kering di tepi juga bisa terjadi akibat AKAR BUSUK karena kelebihan air (akar
+      rusak sehingga gagal menyerap air) atau penumpukan garam pupuk.
+    when_to_escalate: Jika media sebenarnya masih basah tetapi daun tetap layu/mengering, periksa kesehatan akar
+      terhadap kemungkinan busuk akar.
+    source_refs: *id024
+  Leaf Desiccation / Dry Leaf:
+    class_idx: 24
+    display_name_id: Indikasi Daun Mengering (Dry Leaf)
+    category: abiotic
+    locked_test_f1: 0.9926
+    model_reliability_tier: high
+    supported_species:
+    - Rubber Tree (Hevea brasiliensis)
+    visual_symptoms: Tepi atau ujung daun mengering kecokelatan (crispy), helai daun tampak kusam/keriput atau menggulung
+      ke dalam untuk mengurangi penguapan.
+    possible_causes: *id022
+    care_actions: *id023
+    similarity_warning: Daun layu dan kering di tepi juga bisa terjadi akibat AKAR BUSUK karena kelebihan air (akar
+      rusak sehingga gagal menyerap air) atau penumpukan garam pupuk.
+    when_to_escalate: Jika media sebenarnya masih basah tetapi daun tetap layu/mengering, periksa kesehatan akar
+      terhadap kemungkinan busuk akar.
+    source_refs: *id024
+  Leaf Miner Damage (Liriomyza):
+    class_idx: 25
+    display_name_id: Indikasi Serangan Pengorok Daun (Liriomyza)
+    category: pest
+    locked_test_f1: 0.96
+    model_reliability_tier: high
+    supported_species:
+    - Tomato (Solanum lycopersicum)
+    visual_symptoms: Lubang gigitan tidak beraturan pada helai daun (ulat/kumbang), alur liang putih berliku di
+      dalam jaringan daun (pengorok daun/leaf miner), atau bintik-bintik kuning halus (stippling) dan jaring tipis
+      (tungau/spider mite).
+    possible_causes: *id025
+    care_actions: *id026
+    similarity_warning: Lubang atau bercak kering lama akibat benturan fisik/angin atau bercak jamur yang jaringannya
+      rontok (shot-hole) dapat tampak mirip dengan bekas gigitan hama.
+    when_to_escalate: Jika populasi hama meningkat cepat melampaui ambang kendali mekanis (atau diduga nematoda
+      perakaran yang menyebabkan layu siang hari), konsultasikan ke penyuluh pertanian setempat.
+    source_refs: *id027
+  Leaf Mold (Passalora fulva):
+    class_idx: 26
+    display_name_id: Indikasi Kapang Daun Tomat (Passalora fulva)
+    category: fungal
+    locked_test_f1: 1.0
+    model_reliability_tier: high
+    supported_species:
+    - Tomato (Solanum lycopersicum)
+    visual_symptoms: Bercak bulat hingga tidak beraturan berwarna cokelat keabu-abuan dengan tepi lebih gelap, atau
+      bercak kekuningan di permukaan atas daun dengan lapisan beludru keabu-abuan/kecokelatan di sisi bawah daun.
+    possible_causes: *id007
+    care_actions: *id008
+    similarity_warning: Gejala bercak dan kapang daun dapat menyerupai defisiensi hara mikro, bercak Alternaria,
+      atau embun bulu (downy mildew).
+    when_to_escalate: Jika infeksi meluas ke tajuk tengah-atas pada tanaman produksi, konsultasikan penanganan terpadu
+      ke petugas penyuluh pertanian.
+    source_refs: *id009
+  Leaf Spot (Fungal / Bacterial):
+    class_idx: 27
+    display_name_id: Indikasi Bercak Daun (Jamur / Bakteri)
+    category: fungal
+    locked_test_f1: 1.0
+    model_reliability_tier: high
+    supported_species:
+    - Arabian Jasmine (Jasminum sambac)
+    - Rubber Tree (Hevea brasiliensis)
+    visual_symptoms: Bercak melingkar hingga menyatu berwarna cokelat/hitam (seperti black spot pada mawar) yang
+      sering diikuti menguningnya helai daun di sekitar bercak dan gugur daun dini.
+    possible_causes: *id016
+    care_actions: *id017
+    similarity_warning: Pada mawar dan tanaman hias, bercak jamur awal sering mirip dengan defisiensi unsur hara,
+      bekas gigitan hama, atau penuaan daun bawah alami.
+    when_to_escalate: Bila defoliasi (rontok daun) terjadi berulang dan melemahkan tanaman, konsultasikan dengan
+      ahli tanaman hias atau penyuluh setempat.
+    source_refs: *id018
+  Leaf curl:
+    class_idx: 28
+    display_name_id: Indikasi Daun Keriting (Leaf curl)
+    category: viral
+    locked_test_f1: 1.0
+    model_reliability_tier: high
+    supported_species:
+    - Eggplant (Solanum melongena)
+    - Okra (Abelmoschus esculentus)
+    - Sesame (Sesamum indicum)
+    visual_symptoms: Pola belang kuning-hijau (mosaik) atau tulang daun menguning terang (yellow vein), daun mengeriting/menggulung
+      ke atas atau mengecil kerdil (bunchy/cupping), serta pertumbuhan pucuk terhambat.
+    possible_causes: *id019
+    care_actions: *id020
+    similarity_warning: 'PERINGATAN PENTING: Daun keriting dan menguning juga sangat sering disebabkan oleh tungau
+      mikro, stres panas/kekeringan, keracunan herbisida, atau kekurangan hara mikro (bukan selalu virus).'
+    when_to_escalate: Jangan terburu-buru mencabut seluruh kebun sebelum memastikan gejala bersama penyuluh pertanian
+      setempat, terutama jika hanya 1–2 daun pucuk yang tampak menggulung.
+    source_refs: *id021
+  Leaf curl (Mosaic virus):
+    class_idx: 29
+    display_name_id: Indikasi Daun Keriting / Virus Mosaik
+    category: viral
+    locked_test_f1: 1.0
+    model_reliability_tier: high
+    supported_species:
+    - Bitter Gourd (Momordica charantia)
+    visual_symptoms: Pola belang kuning-hijau (mosaik) atau tulang daun menguning terang (yellow vein), daun mengeriting/menggulung
+      ke atas atau mengecil kerdil (bunchy/cupping), serta pertumbuhan pucuk terhambat.
+    possible_causes: *id019
+    care_actions: *id020
+    similarity_warning: 'PERINGATAN PENTING: Daun keriting dan menguning juga sangat sering disebabkan oleh tungau
+      mikro, stres panas/kekeringan, keracunan herbisida, atau kekurangan hara mikro (bukan selalu virus).'
+    when_to_escalate: Jangan terburu-buru mencabut seluruh kebun sebelum memastikan gejala bersama penyuluh pertanian
+      setempat, terutama jika hanya 1–2 daun pucuk yang tampak menggulung.
+    source_refs: *id021
+  Leaf curll:
+    class_idx: 30
+    display_name_id: 'Indikasi Daun Keriting (Label Sumber: Leaf curll)'
+    category: viral
+    locked_test_f1: 1.0
+    model_reliability_tier: high
+    supported_species:
+    - Mung Bean (Vigna radiata)
+    visual_symptoms: Pola belang kuning-hijau (mosaik) atau tulang daun menguning terang (yellow vein), daun mengeriting/menggulung
+      ke atas atau mengecil kerdil (bunchy/cupping), serta pertumbuhan pucuk terhambat.
+    possible_causes: *id019
+    care_actions: *id020
+    similarity_warning: 'PERINGATAN PENTING: Daun keriting dan menguning juga sangat sering disebabkan oleh tungau
+      mikro, stres panas/kekeringan, keracunan herbisida, atau kekurangan hara mikro (bukan selalu virus).'
+    when_to_escalate: Jangan terburu-buru mencabut seluruh kebun sebelum memastikan gejala bersama penyuluh pertanian
+      setempat, terutama jika hanya 1–2 daun pucuk yang tampak menggulung.
+    source_refs: *id021
+  Mineral Deficiency (Chlorosis):
+    class_idx: 31
+    display_name_id: Indikasi Defisiensi Mineral (Klorosis)
+    category: abiotic
+    locked_test_f1: 0.0
+    model_reliability_tier: low_abstain_recommended
+    supported_species:
+    - Houseplants (Multi-Species)
+    visual_symptoms: Helai daun menguning (klorosis) baik merata maupun di antara tulang daun (interveinal chlorosis),
+      sementara bentuk daun relatif utuh tanpa koloni spora.
+    possible_causes: *id028
+    care_actions: *id029
+    similarity_warning: Klorosis akibat kekurangan hara sangat mirip dengan penuaan alami daun paling bawah, gejala
+      awal virus mosaik, atau kelebihan air (over-watering).
+    when_to_escalate: Bila klorosis terus menyebar ke pucuk muda dan disertai bercak/kerdil setelah koreksi media,
+      lakukan pemeriksaan lebih lanjut bersama ahli agronomi/penyuluh.
+    source_refs: *id030
+  Mungbean Yellow Mosaic Virus (MYMV):
+    class_idx: 32
+    display_name_id: Indikasi Virus Mosaik Kuning Kacang Hijau (MYMV)
+    category: viral
+    locked_test_f1: 1.0
+    model_reliability_tier: high
+    supported_species:
+    - Mung Bean (Vigna radiata)
+    visual_symptoms: Pola belang kuning-hijau (mosaik) atau tulang daun menguning terang (yellow vein), daun mengeriting/menggulung
+      ke atas atau mengecil kerdil (bunchy/cupping), serta pertumbuhan pucuk terhambat.
+    possible_causes: *id019
+    care_actions: *id020
+    similarity_warning: 'PERINGATAN PENTING: Daun keriting dan menguning juga sangat sering disebabkan oleh tungau
+      mikro, stres panas/kekeringan, keracunan herbisida, atau kekurangan hara mikro (bukan selalu virus).'
+    when_to_escalate: Jangan terburu-buru mencabut seluruh kebun sebelum memastikan gejala bersama penyuluh pertanian
+      setempat, terutama jika hanya 1–2 daun pucuk yang tampak menggulung.
+    source_refs: *id021
+  Nematode Infestation:
+    class_idx: 33
+    display_name_id: Indikasi Gangguan Nematoda (Gejala Tajuk)
+    category: pest
+    locked_test_f1: 0.8
+    model_reliability_tier: high
+    supported_species:
+    - Potato (Solanum tuberosum)
+    visual_symptoms: Lubang gigitan tidak beraturan pada helai daun (ulat/kumbang), alur liang putih berliku di
+      dalam jaringan daun (pengorok daun/leaf miner), atau bintik-bintik kuning halus (stippling) dan jaring tipis
+      (tungau/spider mite).
+    possible_causes: *id025
+    care_actions: *id026
+    similarity_warning: Lubang atau bercak kering lama akibat benturan fisik/angin atau bercak jamur yang jaringannya
+      rontok (shot-hole) dapat tampak mirip dengan bekas gigitan hama.
+    when_to_escalate: Jika populasi hama meningkat cepat melampaui ambang kendali mekanis (atau diduga nematoda
+      perakaran yang menyebabkan layu siang hari), konsultasikan ke penyuluh pertanian setempat.
+    source_refs: *id027
+  None (Healthy):
+    class_idx: 34
+    display_name_id: Kondisi Daun Sehat
+    category: healthy
+    locked_test_f1: 0.9363
+    model_reliability_tier: high
+    supported_species:
+    - Arabian Jasmine (Jasminum sambac)
+    - Bitter Gourd (Momordica charantia)
+    - Eggplant (Solanum melongena)
+    - Hibiscus (Hibiscus rosa-sinensis)
+    - Potato (Solanum tuberosum)
+    - Rose (Rosa)
+    - Rubber Tree (Hevea brasiliensis)
+    - Sesame (Sesamum indicum)
+    - Snake Gourd (Trichosanthes cucumerina)
+    - Tomato (Solanum lycopersicum)
+    - Yardlong Bean (Vigna unguiculata subsp. sesquipedalis)
+    visual_symptoms: Permukaan helai daun tampak segar, warna hijau/variegata normal sesuai karakter spesies, tanpa
+      bercak nekrotik, keriting patologis, atau koloni hama yang mencolok.
+    possible_causes: *id031
+    care_actions: *id032
+    similarity_warning: Gejala penyakit tahap sangat awal, masalah akar di dalam media, atau hama mikro di balik
+      daun bisa belum terlihat dari satu sudut foto.
+    when_to_escalate: Jika tanaman tetap tampak layu menyeluruh, pertumbuhan terhenti, atau muncul gejala baru dalam
+      beberapa hari ke depan, periksa kondisi akar dan ambil foto ulang dari dekat.
+    source_refs: *id033
+  Nutrient Deficiency (Chlorosis):
+    class_idx: 35
+    display_name_id: Indikasi Defisiensi Unsur Hara (Klorosis)
+    category: abiotic
+    locked_test_f1: 0.6531
+    model_reliability_tier: moderate
+    supported_species:
+    - Hibiscus (Hibiscus rosa-sinensis)
+    - Rose (Rosa)
+    visual_symptoms: Helai daun menguning (klorosis) baik merata maupun di antara tulang daun (interveinal chlorosis),
+      sementara bentuk daun relatif utuh tanpa koloni spora.
+    possible_causes: *id028
+    care_actions: *id029
+    similarity_warning: Klorosis akibat kekurangan hara sangat mirip dengan penuaan alami daun paling bawah, gejala
+      awal virus mosaik, atau kelebihan air (over-watering).
+    when_to_escalate: Bila klorosis terus menyebar ke pucuk muda dan disertai bercak/kerdil setelah koreksi media,
+      lakukan pemeriksaan lebih lanjut bersama ahli agronomi/penyuluh.
+    source_refs: *id030
+  Over-watering / Root Rot Indication:
+    class_idx: 36
+    display_name_id: Indikasi Kelebihan Penyiraman / Risiko Busuk Akar
+    category: abiotic
+    locked_test_f1: 0.5
+    model_reliability_tier: moderate
+    supported_species:
+    - Aloe Vera (Aloe barbadensis)
+    - Rubber Fig (Ficus elastica)
+    - Spider Plant (Chlorophytum comosum)
+    visual_symptoms: Daun bawah menguning lembek/transparan (terutama pada sukulen) atau bercak cokelat kehitaman
+      basah disertai batang pangkal melunak dan media berbau asam/apek.
+    possible_causes:
+    - Frekuensi penyiraman terlalu sering, pot tanpa lubang drainase, atau media tanam terlalu padat sehingga zona
+      akar kekurangan oksigen dan memicu busuk akar.
+    care_actions:
+    - Hentikan penyiraman sementara dan buang genangan air pada tatakan pot.
+    - Periksa perakaran bila pangkal tanaman mulai goyah/lembek; potong akar yang hitam hancur/berlendir, lalu pindahkan
+      ke media baru yang lebih porous dengan pot berlubang drainase baik.
+    - Ke depan, selalu cek kelembapan media dengan jari/stik kayu sebelum menyiram kembali.
+    similarity_warning: Gejala kuning-layu akibat kelebihan air sering disalahartikan sebagai kurang air atau kurang
+      pupuk—menambah air/pupuk justru akan memperparah kerusakan akar.
+    when_to_escalate: Jika busuk sudah menjalar tinggi ke batang utama tanaman bernilai tinggi, pertimbangkan penyelamatan
+      melalui stek bagian pucuk yang masih sehat.
+    source_refs:
+    - UC-IPM-ABIOTIC
+    - RHS-HOUSEPLANTS
+  Over-watering / Root Rot Indication + Sunburn (Solar Scorching):
+    class_idx: 37
+    display_name_id: Indikasi Kelebihan Air disertai Luka Bakar Matahari
+    category: multi_symptom_abiotic
+    locked_test_f1: 0.6667
+    model_reliability_tier: moderate
+    supported_species:
+    - Aloe Vera (Aloe barbadensis)
+    - Monstera deliciosa
+    - Rubber Fig (Ficus elastica)
+    visual_symptoms: Kombinasi beberapa tanda stres abiotik sekaligus pada daun (seperti tepi kering, bercak pucat
+      terbakar, daun menggulung, atau bagian pangkal menguning lembek).
+    possible_causes: *id010
+    care_actions: *id011
+    similarity_warning: Label multi-gejala memiliki kemiripan visual tinggi antar-komponen abiotik dan sampel latih
+      terbatas; verifikasi kondisi media dan lokasi tanaman secara langsung sangat dianjurkan.
+    when_to_escalate: Ambil foto ulang yang fokus pada satu daun bergejala paling jelas serta periksa kondisi perakaran
+      bila gejala terus memburuk.
+    source_refs: *id012
+  Powdery Mildew (Erysiphales):
+    class_idx: 38
+    display_name_id: Indikasi Embun Tepung / Powdery Mildew (Erysiphales)
+    category: fungal
+    locked_test_f1: 0.8182
+    model_reliability_tier: high
+    supported_species:
+    - Houseplants (Multi-Species)
+    visual_symptoms: Muncul lapisan tepung putih di permukaan daun (powdery mildew), bercak kuning bersudut dengan
+      bulu keabuan di bawah daun (downy mildew), atau bintil/pustula kecokelatan-jingga seperti karat (rust).
+    possible_causes: *id034
+    care_actions: *id035
+    similarity_warning: Endapan kapur air sadah, debu, kutu putih, atau luka sunburn/edema sukulen kadang tampak
+      menyerupai tepung putih atau bintik karat.
+    when_to_escalate: Jika gejala terus muncul pada daun baru meski lingkungan sudah diperbaiki, konsultasikan opsi
+      pengendalian aman ke penyuluh/toko pertanian resmi.
+    source_refs: *id036
+  Rust (Pucciniales):
+    class_idx: 39
+    display_name_id: Indikasi Karat Daun / Rust (Pucciniales)
+    category: fungal
+    locked_test_f1: 0.7143
+    model_reliability_tier: moderate
+    supported_species:
+    - Aloe Vera (Aloe barbadensis)
+    - Houseplants (Multi-Species)
+    visual_symptoms: Muncul lapisan tepung putih di permukaan daun (powdery mildew), bercak kuning bersudut dengan
+      bulu keabuan di bawah daun (downy mildew), atau bintil/pustula kecokelatan-jingga seperti karat (rust).
+    possible_causes: *id034
+    care_actions: *id035
+    similarity_warning: Endapan kapur air sadah, debu, kutu putih, atau luka sunburn/edema sukulen kadang tampak
+      menyerupai tepung putih atau bintik karat.
+    when_to_escalate: Jika gejala terus muncul pada daun baru meski lingkungan sudah diperbaiki, konsultasikan opsi
+      pengendalian aman ke penyuluh/toko pertanian resmi.
+    source_refs: *id036
+  Sesame yellow mosaic virus (SYMV):
+    class_idx: 40
+    display_name_id: Indikasi Virus Mosaik Kuning Wijen (SYMV)
+    category: viral
+    locked_test_f1: 1.0
+    model_reliability_tier: high
+    supported_species:
+    - Sesame (Sesamum indicum)
+    visual_symptoms: Pola belang kuning-hijau (mosaik) atau tulang daun menguning terang (yellow vein), daun mengeriting/menggulung
+      ke atas atau mengecil kerdil (bunchy/cupping), serta pertumbuhan pucuk terhambat.
+    possible_causes: *id019
+    care_actions: *id020
+    similarity_warning: 'PERINGATAN PENTING: Daun keriting dan menguning juga sangat sering disebabkan oleh tungau
+      mikro, stres panas/kekeringan, keracunan herbisida, atau kekurangan hara mikro (bukan selalu virus).'
+    when_to_escalate: Jangan terburu-buru mencabut seluruh kebun sebelum memastikan gejala bersama penyuluh pertanian
+      setempat, terutama jika hanya 1–2 daun pucuk yang tampak menggulung.
+    source_refs: *id021
+  Spider Mite Damage (Tetranychidae):
+    class_idx: 41
+    display_name_id: Indikasi Serangan Tungau Merah / Spider Mite (Tetranychidae)
+    category: pest
+    locked_test_f1: 1.0
+    model_reliability_tier: high
+    supported_species:
+    - Tomato (Solanum lycopersicum)
+    visual_symptoms: Lubang gigitan tidak beraturan pada helai daun (ulat/kumbang), alur liang putih berliku di
+      dalam jaringan daun (pengorok daun/leaf miner), atau bintik-bintik kuning halus (stippling) dan jaring tipis
+      (tungau/spider mite).
+    possible_causes: *id025
+    care_actions: *id026
+    similarity_warning: Lubang atau bercak kering lama akibat benturan fisik/angin atau bercak jamur yang jaringannya
+      rontok (shot-hole) dapat tampak mirip dengan bekas gigitan hama.
+    when_to_escalate: Jika populasi hama meningkat cepat melampaui ambang kendali mekanis (atau diduga nematoda
+      perakaran yang menyebabkan layu siang hari), konsultasikan ke penyuluh pertanian setempat.
+    source_refs: *id027
+  Sunburn (Solar Scorching):
+    class_idx: 42
+    display_name_id: Indikasi Luka Bakar Matahari (Sunburn)
+    category: abiotic
+    locked_test_f1: 0.4557
+    model_reliability_tier: moderate
+    supported_species:
+    - Aglaonema (Aglaonema commutatum)
+    - Aloe Vera (Aloe barbadensis)
+    - Golden Pothos (Epipremnum aureum)
+    - Houseplants (Multi-Species)
+    - Monstera deliciosa
+    - Rubber Fig (Ficus elastica)
+    - Snake Plant (Dracaena trifasciata)
+    - Spider Plant (Chlorophytum comosum)
+    visual_symptoms: Bercak pucat memutih (bleached), kekuningan, atau cokelat kering berbatas tegas tepat pada
+      permukaan daun yang paling menghadap arah datangnya sinar matahari terik.
+    possible_causes:
+    - Paparan sinar matahari langsung berintensitas tinggi secara mendadak tanpa aklimatisasi bertahap, terutama
+      pada tanaman hias daun teduh.
+    care_actions:
+    - Pindahkan tanaman ke lokasi bercahaya terang tidak langsung (atau pasang paranet/naungan untuk tanaman luar
+      ruang).
+    - Jika ingin memindahkan tanaman indoor ke area lebih terang, lakukan aklimatisasi bertahap selama 1–2 minggu.
+    - Biarkan daun yang hanya memucat ringan selama masih hijau sebagian untuk fotosintesis, atau pangkas bila seluruh
+      helai sudah kering rusak.
+    similarity_warning: Bercak cokelat sunburn yang sudah tua dapat tampak mirip dengan antraknosa atau bercak daun
+      jamur, namun sunburn tidak menyebar ke daun baru setelah tanaman dipindah ke tempat teduh.
+    when_to_escalate: Jika bercak baru tetap muncul dan melebar setelah tanaman dipindahkan ke tempat teduh, evaluasi
+      kembali kemungkinan infeksi jamur/bakteri.
+    source_refs:
+    - UC-IPM-ABIOTIC
+    - RHS-HOUSEPLANTS
+  Tomato Leaf Curl Virus (TYLCV):
+    class_idx: 43
+    display_name_id: Indikasi Virus Daun Keriting Kuning Tomat (TYLCV)
+    category: viral
+    locked_test_f1: 1.0
+    model_reliability_tier: high
+    supported_species:
+    - Tomato (Solanum lycopersicum)
+    visual_symptoms: Pola belang kuning-hijau (mosaik) atau tulang daun menguning terang (yellow vein), daun mengeriting/menggulung
+      ke atas atau mengecil kerdil (bunchy/cupping), serta pertumbuhan pucuk terhambat.
+    possible_causes: *id019
+    care_actions: *id020
+    similarity_warning: 'PERINGATAN PENTING: Daun keriting dan menguning juga sangat sering disebabkan oleh tungau
+      mikro, stres panas/kekeringan, keracunan herbisida, atau kekurangan hara mikro (bukan selalu virus).'
+    when_to_escalate: Jangan terburu-buru mencabut seluruh kebun sebelum memastikan gejala bersama penyuluh pertanian
+      setempat, terutama jika hanya 1–2 daun pucuk yang tampak menggulung.
+    source_refs: *id021
+  Viral Disease (Potato Virus):
+    class_idx: 44
+    display_name_id: Indikasi Penyakit Virus Kentang
+    category: viral
+    locked_test_f1: 0.85
+    model_reliability_tier: high
+    supported_species:
+    - Potato (Solanum tuberosum)
+    visual_symptoms: Pola belang kuning-hijau (mosaik) atau tulang daun menguning terang (yellow vein), daun mengeriting/menggulung
+      ke atas atau mengecil kerdil (bunchy/cupping), serta pertumbuhan pucuk terhambat.
+    possible_causes: *id019
+    care_actions: *id020
+    similarity_warning: 'PERINGATAN PENTING: Daun keriting dan menguning juga sangat sering disebabkan oleh tungau
+      mikro, stres panas/kekeringan, keracunan herbisida, atau kekurangan hara mikro (bukan selalu virus).'
+    when_to_escalate: Jangan terburu-buru mencabut seluruh kebun sebelum memastikan gejala bersama penyuluh pertanian
+      setempat, terutama jika hanya 1–2 daun pucuk yang tampak menggulung.
+    source_refs: *id021
+  Yelllow Mosaic virus:
+    class_idx: 45
+    display_name_id: 'Indikasi Virus Mosaik Kuning (Label Sumber: Yelllow Mosaic virus)'
+    category: viral
+    locked_test_f1: 1.0
+    model_reliability_tier: high
+    supported_species:
+    - Yardlong Bean (Vigna unguiculata subsp. sesquipedalis)
+    visual_symptoms: Pola belang kuning-hijau (mosaik) atau tulang daun menguning terang (yellow vein), daun mengeriting/menggulung
+      ke atas atau mengecil kerdil (bunchy/cupping), serta pertumbuhan pucuk terhambat.
+    possible_causes: *id019
+    care_actions: *id020
+    similarity_warning: 'PERINGATAN PENTING: Daun keriting dan menguning juga sangat sering disebabkan oleh tungau
+      mikro, stres panas/kekeringan, keracunan herbisida, atau kekurangan hara mikro (bukan selalu virus).'
+    when_to_escalate: Jangan terburu-buru mencabut seluruh kebun sebelum memastikan gejala bersama penyuluh pertanian
+      setempat, terutama jika hanya 1–2 daun pucuk yang tampak menggulung.
+    source_refs: *id021
+  Yellow Mosaic Virus:
+    class_idx: 46
+    display_name_id: Indikasi Virus Mosaik Kuning (Yellow Mosaic Virus)
+    category: viral
+    locked_test_f1: 1.0
+    model_reliability_tier: high
+    supported_species:
+    - Snake Gourd (Trichosanthes cucumerina)
+    visual_symptoms: Pola belang kuning-hijau (mosaik) atau tulang daun menguning terang (yellow vein), daun mengeriting/menggulung
+      ke atas atau mengecil kerdil (bunchy/cupping), serta pertumbuhan pucuk terhambat.
+    possible_causes: *id019
+    care_actions: *id020
+    similarity_warning: 'PERINGATAN PENTING: Daun keriting dan menguning juga sangat sering disebabkan oleh tungau
+      mikro, stres panas/kekeringan, keracunan herbisida, atau kekurangan hara mikro (bukan selalu virus).'
+    when_to_escalate: Jangan terburu-buru mencabut seluruh kebun sebelum memastikan gejala bersama penyuluh pertanian
+      setempat, terutama jika hanya 1–2 daun pucuk yang tampak menggulung.
+    source_refs: *id021
+  Yellow Vein Mosaic Virus (YVMV):
+    class_idx: 47
+    display_name_id: Indikasi Virus Mosaik Tulang Daun Kuning Okra (YVMV)
+    category: viral
+    locked_test_f1: 0.9655
+    model_reliability_tier: high
+    supported_species:
+    - Okra (Abelmoschus esculentus)
+    visual_symptoms: Pola belang kuning-hijau (mosaik) atau tulang daun menguning terang (yellow vein), daun mengeriting/menggulung
+      ke atas atau mengecil kerdil (bunchy/cupping), serta pertumbuhan pucuk terhambat.
+    possible_causes: *id019
+    care_actions: *id020
+    similarity_warning: 'PERINGATAN PENTING: Daun keriting dan menguning juga sangat sering disebabkan oleh tungau
+      mikro, stres panas/kekeringan, keracunan herbisida, atau kekurangan hara mikro (bukan selalu virus).'
+    when_to_escalate: Jangan terburu-buru mencabut seluruh kebun sebelum memastikan gejala bersama penyuluh pertanian
+      setempat, terutama jika hanya 1–2 daun pucuk yang tampak menggulung.
+    source_refs: *id021
+  bunchy top of bitter gourd:
+    class_idx: 48
+    display_name_id: Indikasi Gejala Kerdil Pucuk / Bunchy Top pada Pare
+    category: viral
+    locked_test_f1: 1.0
+    model_reliability_tier: high
+    supported_species:
+    - Bitter Gourd (Momordica charantia)
+    visual_symptoms: Pola belang kuning-hijau (mosaik) atau tulang daun menguning terang (yellow vein), daun mengeriting/menggulung
+      ke atas atau mengecil kerdil (bunchy/cupping), serta pertumbuhan pucuk terhambat.
+    possible_causes: *id019
+    care_actions: *id020
+    similarity_warning: 'PERINGATAN PENTING: Daun keriting dan menguning juga sangat sering disebabkan oleh tungau
+      mikro, stres panas/kekeringan, keracunan herbisida, atau kekurangan hara mikro (bukan selalu virus).'
+    when_to_escalate: Jangan terburu-buru mencabut seluruh kebun sebelum memastikan gejala bersama penyuluh pertanian
+      setempat, terutama jika hanya 1–2 daun pucuk yang tampak menggulung.
+    source_refs: *id021
+  caterpillars(Phaseolus vulgaris):
+    class_idx: 49
+    display_name_id: Indikasi Kerusakan Gigitan Ulat Pemakan Daun
+    category: pest
+    locked_test_f1: 1.0
+    model_reliability_tier: high
+    supported_species:
+    - Mung Bean (Vigna radiata)
+    - Sesame (Sesamum indicum)
+    visual_symptoms: Lubang gigitan tidak beraturan pada helai daun (ulat/kumbang), alur liang putih berliku di
+      dalam jaringan daun (pengorok daun/leaf miner), atau bintik-bintik kuning halus (stippling) dan jaring tipis
+      (tungau/spider mite).
+    possible_causes: *id025
+    care_actions: *id026
+    similarity_warning: Lubang atau bercak kering lama akibat benturan fisik/angin atau bercak jamur yang jaringannya
+      rontok (shot-hole) dapat tampak mirip dengan bekas gigitan hama.
+    when_to_escalate: Jika populasi hama meningkat cepat melampaui ambang kendali mekanis (atau diduga nematoda
+      perakaran yang menyebabkan layu siang hari), konsultasikan ke penyuluh pertanian setempat.
+    source_refs: *id027
