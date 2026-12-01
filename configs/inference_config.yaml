@@ -1,0 +1,75 @@
+# Tahap 11 — Konfigurasi Pipeline Inferensi DaunKu AI
+# Seluruh suhu kalibrasi (Temperature Scaling) dan threshold berasal dari hasil frozen Stage 8 & Stage 9.
+
+pipeline:
+  model_version: "0.1.0"
+  device: "auto"                      # "auto" memilih cuda jika tersedia, selain itu cpu
+  enable_optional_detector: true      # Jika false -> detection_state = DETECTION_SKIPPED
+
+input_validation:
+  allowed_formats: ["JPEG", "PNG"]
+  allowed_extensions: [".jpg", ".jpeg", ".png"]
+  max_file_size_bytes: 10485760       # 10 MB
+  min_dimension_px: 64
+  max_dimension_px: 8192
+
+preprocessing:
+  resize_short_side: 256
+  center_crop_size: 224
+  imagenet_mean: [0.485, 0.456, 0.406]
+  imagenet_std: [0.229, 0.224, 0.225]
+
+models:
+  task1_species:
+    architecture: "efficientnet_b0"
+    num_classes: 68
+    checkpoint_candidates:
+      - "models/stage8_task1_full_efficientnet_b0_best.pt"
+    class_mapping_path: "artifacts/splits/task1_pilot/task1_class_mapping.json"
+    frozen_temperature: 0.60495
+    top_k: 3
+    min_candidate_prob_for_scope: 0.05
+    uncertainty:
+      min_confidence: 0.55
+      max_normalized_entropy: 0.45
+      min_top1_top2_margin: 0.15
+
+  task2_condition:
+    architecture: "mobilenet_v3_small"
+    checkpoint_candidates:
+      - "models/stage8_task2_condition_mobilenetv3_small_best.pt"
+    frozen_temperature: 1.85590
+    frozen_unhealthy_threshold: 0.77
+    healthy_high_confidence_max_prob_unhealthy: 0.35
+
+  task3_disease:
+    architecture: "efficientnet_b0"
+    num_classes: 50
+    checkpoint_candidates:
+      - "models/stage8_task3_disease_efficientnet_b0_best.pt"
+    class_mapping_path: "artifacts/splits/task3_disease/task3_class_mapping.json"
+    frozen_temperature: 0.71888
+    top_k: 3
+    gating:
+      compatible_prior_boost: 1.0
+      incompatible_prior_factor: 0.15   # Soft prior: meredam penyakit di luar pasangan spesies tanpa hard-zero mutlak
+    uncertainty:
+      min_confidence: 0.50
+      max_normalized_entropy: 0.55
+      min_top1_top2_margin: 0.10
+      strong_override_healthy_confidence: 0.85
+
+  task4a_detection:
+    architecture: "yolov8n"
+    num_classes: 70
+    checkpoint_candidates:
+      - "models/stage8_task4a_detection_yolov8n_best.pt"
+      - "models/best.pt"
+    class_mapping_path: "artifacts/splits/task4_detection/task4a_class_mapping.json"
+    imgsz: 640
+    min_det_conf: 0.35
+    iou_nms: 0.45
+    max_det: 10
+
+knowledge_base:
+  path: "configs/care_knowledge_base.yaml"
