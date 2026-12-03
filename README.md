@@ -27,7 +27,7 @@ daunku_ai/
 > **Catatan Pengelolaan Data, Bobot Model, & Branch:**
 > - Dataset mentah (~18,75–19,2 GB / 85.022 gambar) dikelola secara lokal pada direktori `Dataset/` dalam kondisi **read-only** dan dikecualikan dari pelacakan Git melalui `.gitignore`.
 > - File bobot model terlatih (`best.pt`) disimpan di Google Drive (`MyDrive/DaunKu_AI/`) dan diunduh ke `/models/` lokal saat menjalankan inferensi/API (dikecualikan dari Git melalui `.gitignore`).
-> - Branch **`main`** menyimpan seluruh hasil terintegrasi **Stage 0–12 (`COMPLETE`)**.
+> - Branch **`main`** menyimpan seluruh hasil terintegrasi **Stage 0–14 (`COMPLETE`)**.
 
 ---
 
@@ -68,7 +68,7 @@ Seluruh model dilatih di Google Colab GPU (**Tesla T4**, `SPLIT_SEED = 42`, `EXP
 
 - **Natural-Background Holdout (`689` foto unik Marigold alami — *Zero-Shot*):** Task 2 mencapai **ROC-AUC `0.9770`**, **Balanced Acc `92,04%`** (thr `0.77`), **Accuracy `92,74%`**. Diagnostik OOD Task 1 mengonfirmasi *closed-set overconfidence* pada spesies di luar 68 kelas (perlu *uncertainty/OOD guard* pada Tahap 11).
 
-> **Catatan Status Implementasi:** Keempat model baseline, Care Knowledge Base, Pipeline Inferensi, dan REST API FastAPI (**Tahap 0–12**) sudah selesai diimplementasikan dan lulus pengujian otomatis (`6 passed`). Tahap tersisa adalah **Tahap 13 (Integrasi Flutter `daunku_app`)** dan **Tahap 14 (Model Card & Serah Terima)**.
+> **Catatan Status Implementasi:** Seluruh tahapan roadmap (**Tahap 0–14**) telah selesai: audit data, training & evaluasi resmi 4 model baseline, Care Knowledge Base, Pipeline Inferensi, REST API FastAPI (`6 passed`), integrasi Flutter `daunku_app` (`4 passed`, 0 lint issues), serta Model Card (`reports/model_card.md`).
 
 ---
 
@@ -94,19 +94,24 @@ Mengacu pada dokumen kerja [Rencana_Implementasi_AI_DaunKu.md](./Rencana_Impleme
 * [x] **Tahap 10 — Basis Pengetahuan Rekomendasi Perawatan (`COMPLETE`):** `configs/care_knowledge_base.yaml` (68 spesies, 50 kondisi/penyakit, 95 pasangan observasi, 6 status terminal) & `reports/care_knowledge_sources.md`.
 * [x] **Tahap 11 — Pipeline Inferensi Lokal (`COMPLETE`):** Paket `src/daunku_ai/models/` & `src/daunku_ai/inference/` (*single-pass* preprocessing, kalibrasi frozen, *Species-Aware Soft Gating*, uncertainty guard, & `tests/test_inference_pipeline.py`).
 * [x] **Tahap 12 — Layanan REST API FastAPI (`COMPLETE`):** `src/daunku_ai/api/app.py` (`GET /health`, `GET /model-info`, `POST /predict` in-memory only), `reports/api_documentation.md`, & `tests/test_api.py`.
-* [ ] **Tahap 13–14 — Integrasi Aplikasi Flutter (`daunku_app`) & Dokumentasi Serah Terima / Model Card.**
+* [x] **Tahap 13 — Integrasi Aplikasi Flutter (`COMPLETE`):** Kontrak integrasi (`reports/flutter_integration_contract.md`), penambahan `AiConfig` & koneksi `POST /predict` di `daunku_app/lib/features/diagnosis/services/diagnosis_service.dart`, serta pengujian unit Flutter (`4/4 passed`, `flutter analyze` 0 issues).
+* [x] **Tahap 14 — Dokumentasi Akhir & Serah Terima (`COMPLETE`):** Model Card resmi (`reports/model_card.md`), dokumentasi API (`reports/api_documentation.md`), sumber Knowledge Base (`reports/care_knowledge_sources.md`), & panduan reproduksi di `README.md`.
 
 ---
 
-## 🛠️ Menjalankan Layanan API & Pengujian Lokal
+## 🛠️ Menjalankan Layanan API, Pengujian, & Integrasi Flutter
 
 ```powershell
-# 1. Jalankan seluruh tes otomatis (Pipeline Inferensi + API FastAPI)
+# 1. Jalankan seluruh tes otomatis AI (Pipeline Inferensi + API FastAPI)
 .\.venv\Scripts\pytest.exe -v tests/
 
 # 2. Jalankan server FastAPI lokal (dokumentasi Swagger di http://127.0.0.1:8000/docs)
 $env:PYTHONPATH = "src"
-.\.venv\Scripts\uvicorn.exe daunku_ai.api.app:app --host 127.0.0.1 --port 8000
+.\.venv\Scripts\uvicorn.exe daunku_ai.api.app:app --host 0.0.0.0 --port 8000
+
+# 3. Jalankan aplikasi Flutter (daunku_app) terhubung ke server AI lokal
+#    - Android Emulator (default http://10.0.2.2:8000): flutter run
+#    - HP Fisik / Desktop: flutter run --dart-define=DAUNKU_AI_BASE_URL=http://<IP_LAPTOP>:8000
 ```
 
 Untuk mereproduksi audit integritas dataset atau split secara lokal (read-only terhadap `Dataset/`):
