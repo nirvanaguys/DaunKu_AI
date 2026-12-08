@@ -1,0 +1,67 @@
+# Stage 15 — Training Configuration: Task 0 (Plant/Leaf vs Non-Plant Gatekeeper)
+# Project: DaunKu AI
+# Status: Ready for Google Colab GPU execution (MobileNetV3-Small binary gatekeeper)
+
+experiment:
+  name: stage15_task0_plant_gatekeeper_mobilenetv3_small
+  stage: "15"
+  task: plant_leaf_gatekeeper
+  description: >-
+    Classifier biner ringan MobileNetV3-Small (Plant/Leaf=1 vs Non-Plant=0) sebagai gerbang
+    pra-klasifikasi (NOT_A_PLANT Guard). Data positif diambil dari 68 spesies Stage 6 (mematuhi
+    split train/val/test), sedangkan data negatif diambil otomatis di Colab dari MS COCO val2017
+    (mengecualikan potted plant & broccoli) + synthetic hard negatives (warna polos termasuk hijau,
+    teks/dokumen, noise).
+  experiment_seed: 42
+  split_seed: 42
+  max_epochs: 15
+  early_stopping_patience: 5
+  early_stopping_metric: val_balanced_accuracy
+
+data:
+  label_mapping:
+    Non_Plant: 0
+    Plant_Leaf: 1
+  positive_source:
+    train_manifest: artifacts/splits/train_manifest.csv
+    val_manifest: artifacts/splits/validation_manifest.csv
+    test_manifest: artifacts/splits/test_manifest.csv
+    target_train_samples: 6000
+    target_val_samples: 1500
+    target_test_samples: 1500
+  negative_source:
+    coco_val2017_url: "http://images.cocodataset.org/zips/val2017.zip"
+    coco_ann2017_url: "http://images.cocodataset.org/annotations/annotations_trainval2017.zip"
+    excluded_coco_categories: ["potted plant", "broccoli"]
+    synthetic_hard_negatives_total: 600
+    split_ratios: [0.70, 0.15, 0.15]
+
+model:
+  architecture: mobilenet_v3_small
+  pretrained: true
+  weights: IMAGENET1K_V1
+  input_size: 224
+  num_outputs: 1
+
+training:
+  loss: BCEWithLogitsLoss
+  pos_weight_strategy: n_neg_div_n_pos
+  optimizer: AdamW
+  learning_rate: 5.0e-4
+  weight_decay: 1.0e-4
+  batch_size: 128
+  num_workers: 2
+  use_amp: true
+  scheduler: CosineAnnealingLR
+
+calibration_and_threshold:
+  calibration_method: binary_temperature_scaling
+  min_plant_recall_target: 0.985
+  threshold_grid: [0.10, 0.95, 0.01]
+
+outputs:
+  drive_output_dir: /content/drive/MyDrive/DaunKu_AI/stage15_task0_plant_gatekeeper
+  best_checkpoint_filename: stage15_task0_plant_gate_mobilenetv3_small_best.pt
+  metrics_json: stage15_task0_plant_gate_metrics.json
+  calibration_json: stage15_task0_plant_gate_calibration.json
+  actual_config_yaml: stage15_task0_plant_gate_actual_config.yaml

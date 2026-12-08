@@ -21,6 +21,16 @@ terminal_state_responses:
     general_steps:
     - Gunakan format gambar JPG, JPEG, atau PNG yang tidak rusak.
     - Pastikan foto fokus pada daun atau tanaman dengan pencahayaan cukup.
+  NOT_A_PLANT:
+    kb_lookup_performed: true
+    recommendation_status: rejected_non_plant
+    title_id: Objek Bukan Daun atau Tanaman Terdeteksi
+    message_id: Foto yang diunggah tidak terdeteksi sebagai daun atau tanaman (terdeteksi objek lain seperti manusia,
+      benda sehari-hari, atau latar non-tanaman). Silakan unggah foto daun atau tanaman yang jelas agar analisis dapat dilakukan.
+    general_steps:
+    - Arahkan kamera langsung ke helai daun atau tanaman yang ingin diperiksa (hindari wajah, tubuh, atau benda non-tanaman mendominasi bingkai).
+    - Pastikan daun terlihat jelas dengan pencahayaan alami merata dan latar belakang tidak terlalu ramai.
+    - Jika Anda memegang daun dengan tangan, posisikan helai daun di tengah dan mengisi sebagian besar area foto.
   SPECIES_UNCERTAIN:
     kb_lookup_performed: true
     recommendation_status: abstained_low_species_confidence

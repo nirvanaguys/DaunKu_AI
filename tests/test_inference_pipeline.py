@@ -5,10 +5,11 @@ import json
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import pytest
 import torch
-from PIL import Image
+from PIL import Image, ImageDraw
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SRC_DIR = PROJECT_ROOT / "src"
@@ -22,6 +23,24 @@ from daunku_ai.inference.schemas import DetectionMetadata, InputValidationInfo
 def _make_png_bytes(width: int = 256, height: int = 256, color=(60, 140, 60)) -> bytes:
     buf = io.BytesIO()
     Image.new("RGB", (width, height), color=color).save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def _make_document_png_bytes() -> bytes:
+    im = Image.new("RGB", (320, 320), (248, 248, 248))
+    draw = ImageDraw.Draw(im)
+    for y in range(24, 300, 18):
+        draw.rectangle([20, y, 290, y + 4], fill=(30, 30, 30))
+    buf = io.BytesIO()
+    im.save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def _make_noise_png_bytes() -> bytes:
+    rng = np.random.default_rng(123)
+    arr = rng.integers(0, 256, size=(320, 320, 3), dtype=np.uint8)
+    buf = io.BytesIO()
+    Image.fromarray(arr, mode="RGB").save(buf, format="PNG")
     return buf.getvalue()
 
 
@@ -142,6 +161,69 @@ def test_all_decision_states_deterministically(pipeline_no_models: DaunKuInferen
     assert r_abstain.disease.label is None
 
 
+def test_non_plant_gatekeeper_signals_deterministically(pipeline_no_models: DaunKuInferencePipeline):
+    # 1. Dominant COCO person (selfie/portrait) -> MUST reject via coco_non_plant_veto
+    gk_person = pipeline_no_models._evaluate_gatekeeper_signals(
+        max_cosine_sim=0.58,
+        raw_max_logit=4.2,
+        coco_detected_objects=["person"],
+        has_potted_plant=False,
+        top_non_plant_conf=0.88,
+        top_non_plant_area_ratio=0.45,
+    )
+    assert gk_person.is_plant_passed is False
+    assert gk_person.decision_source == "coco_non_plant_veto"
+
+    # 2. Hand holding a clear leaf (strong plant features override person box) -> MUST pass
+    gk_hand_leaf = pipeline_no_models._evaluate_gatekeeper_signals(
+        max_cosine_sim=0.92,
+        raw_max_logit=6.2,
+        coco_detected_objects=["person"],
+        has_potted_plant=False,
+        top_non_plant_conf=0.65,
+        top_non_plant_area_ratio=0.25,
+    )
+    assert gk_hand_leaf.is_plant_passed is True
+    assert gk_hand_leaf.decision_source == "passed"
+
+    # 3. Potted plant indoor next to chair -> MUST pass
+    gk_potted = pipeline_no_models._evaluate_gatekeeper_signals(
+        max_cosine_sim=0.80,
+        raw_max_logit=5.5,
+        coco_detected_objects=["potted plant", "chair"],
+        has_potted_plant=True,
+        top_non_plant_conf=0.75,
+        top_non_plant_area_ratio=0.35,
+    )
+    assert gk_potted.is_plant_passed is True
+
+    # 4. Non-COCO wall/document (low cosine similarity) -> MUST reject via feature_ood_guard
+    gk_ood_cos = pipeline_no_models._evaluate_gatekeeper_signals(
+        max_cosine_sim=0.31,
+        raw_max_logit=4.0,
+        coco_detected_objects=[],
+        has_potted_plant=False,
+        top_non_plant_conf=None,
+        top_non_plant_area_ratio=None,
+    )
+    assert gk_ood_cos.is_plant_passed is False
+    assert gk_ood_cos.decision_source == "feature_ood_guard"
+    assert gk_ood_cos.reason_code == "LOW_FEATURE_COSINE_SIMILARITY"
+
+    # 5. Non-COCO texture (low raw logit) -> MUST reject via feature_ood_guard
+    gk_ood_logit = pipeline_no_models._evaluate_gatekeeper_signals(
+        max_cosine_sim=0.62,
+        raw_max_logit=2.4,
+        coco_detected_objects=[],
+        has_potted_plant=False,
+        top_non_plant_conf=None,
+        top_non_plant_area_ratio=None,
+    )
+    assert gk_ood_logit.is_plant_passed is False
+    assert gk_ood_logit.decision_source == "feature_ood_guard"
+    assert gk_ood_logit.reason_code == "LOW_RAW_MAX_LOGIT"
+
+
 @pytest.mark.skipif(
     not (PROJECT_ROOT / "models/stage8_task1_full_efficientnet_b0_best.pt").is_file(),
     reason="Local trained checkpoints not present in models/",
@@ -152,6 +234,22 @@ def test_end_to_end_real_models_and_dataset():
     assert info["is_loaded"] is True
     assert info["tasks"]["task1_species"]["num_classes"] == 68
     assert info["tasks"]["task3_disease"]["num_classes"] == 50
+    assert info["tasks"]["non_plant_gatekeeper"]["enabled"] is True
+
+    # Non-plant checks (solid green, document screenshot, random noise) -> MUST return NOT_A_PLANT
+    for name, raw in [
+        ("solid_green.png", _make_png_bytes(320, 320, color=(40, 145, 50))),
+        ("document.png", _make_document_png_bytes()),
+        ("noise.png", _make_noise_png_bytes()),
+    ]:
+        res_np = pipe.predict_bytes(raw, filename=name)
+        assert res_np.status == "success"
+        assert res_np.result_state == TerminalResultState.NOT_A_PLANT, f"{name} should be rejected as NOT_A_PLANT"
+        assert res_np.plant is None
+        assert res_np.condition is None
+        assert res_np.disease is None
+        assert res_np.gatekeeper is not None and res_np.gatekeeper.is_plant_passed is False
+        assert res_np.care_recommendation is not None
 
     dataset_dir = PROJECT_ROOT / "Dataset"
     if not dataset_dir.is_dir():
@@ -159,11 +257,12 @@ def test_end_to_end_real_models_and_dataset():
 
     va = pd.read_csv(PROJECT_ROOT / "artifacts/splits/validation_manifest.csv", low_memory=False)
 
-    # Sample 1: Coffee leaf -> OUT_OF_PATHOLOGY_SCOPE + YOLOv8n leaf detection
+    # Sample 1: Coffee leaf -> OUT_OF_PATHOLOGY_SCOPE + passes gatekeeper
     coffee_row = va[va["plant_species"] == "Coffee (Coffea)"].iloc[0]
     coffee_path = dataset_dir / str(coffee_row["relative_path"]).replace("\\", "/")
     res_coffee = pipe.predict_path(coffee_path)
     assert res_coffee.status == "success"
+    assert res_coffee.gatekeeper is not None and res_coffee.gatekeeper.is_plant_passed is True
     assert res_coffee.result_state == TerminalResultState.OUT_OF_PATHOLOGY_SCOPE
     assert res_coffee.plant.label == "Coffee (Coffea)"
     assert res_coffee.detection.detection_state in {
@@ -171,7 +270,7 @@ def test_end_to_end_real_models_and_dataset():
         DetectionState.DETECTION_NOT_AVAILABLE,
     }
 
-    # Sample 2: Tomato Early Blight -> valid JSON serialization
+    # Sample 2: Tomato Early Blight -> passes gatekeeper & valid JSON serialization
     eb_row = va[
         (va["plant_species"] == "Tomato (Solanum lycopersicum)")
         & (va["disease_or_symptom"] == "Early Blight (Alternaria solani)")
@@ -179,7 +278,16 @@ def test_end_to_end_real_models_and_dataset():
     eb_path = dataset_dir / str(eb_row["relative_path"]).replace("\\", "/")
     res_eb = pipe.predict_path(eb_path)
     assert res_eb.status == "success"
+    assert res_eb.gatekeeper is not None and res_eb.gatekeeper.is_plant_passed is True
     assert res_eb.plant.label == "Tomato (Solanum lycopersicum)"
     payload_dict = json.loads(res_eb.model_dump_json())
-    assert payload_dict["model_version"] == "0.1.0"
+    assert payload_dict["model_version"] == "0.1.1"
     assert "disclaimer" in payload_dict
+
+    # Sample 3: Red-leaf Poinsettia & Potato -> MUST pass gatekeeper (no green-pixel bias)
+    for sp_name in ["Poinsettia", "Potato (Solanum tuberosum)"]:
+        sp_row = va[va["plant_species"] == sp_name].iloc[0]
+        sp_path = dataset_dir / str(sp_row["relative_path"]).replace("\\", "/")
+        res_sp = pipe.predict_path(sp_path)
+        assert res_sp.result_state != TerminalResultState.NOT_A_PLANT, f"{sp_name} falsely rejected!"
+        assert res_sp.gatekeeper is not None and res_sp.gatekeeper.is_plant_passed is True

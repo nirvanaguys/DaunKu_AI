@@ -2,9 +2,82 @@
 # Seluruh suhu kalibrasi (Temperature Scaling) dan threshold berasal dari hasil frozen Stage 8 & Stage 9.
 
 pipeline:
-  model_version: "0.1.0"
+  model_version: "0.1.1"
   device: "auto"                      # "auto" memilih cuda jika tersedia, selain itu cpu
   enable_optional_detector: true      # Jika false -> detection_state = DETECTION_SKIPPED
+
+non_plant_gatekeeper:
+  enabled: true
+  coco_veto:
+    enabled: true
+    checkpoint_candidates:
+      - "models/yolov8n_coco.pt"
+    imgsz: 480
+    inference_conf: 0.25
+    plant_override_classes: ["potted plant"]
+    plant_override_min_conf: 0.30
+    # Explicit high-precision non-plant allow-list (menghindari halusinasi bentuk daun seperti kite/umbrella/fire hydrant/sandwich)
+    veto_classes:
+      - "person"
+      - "bicycle"
+      - "car"
+      - "motorcycle"
+      - "airplane"
+      - "bus"
+      - "train"
+      - "truck"
+      - "boat"
+      - "cat"
+      - "dog"
+      - "horse"
+      - "sheep"
+      - "cow"
+      - "elephant"
+      - "bear"
+      - "zebra"
+      - "giraffe"
+      - "backpack"
+      - "handbag"
+      - "tie"
+      - "suitcase"
+      - "bottle"
+      - "wine glass"
+      - "cup"
+      - "chair"
+      - "couch"
+      - "bed"
+      - "dining table"
+      - "toilet"
+      - "tv"
+      - "laptop"
+      - "mouse"
+      - "remote"
+      - "keyboard"
+      - "cell phone"
+      - "microwave"
+      - "oven"
+      - "toaster"
+      - "sink"
+      - "refrigerator"
+      - "book"
+      - "clock"
+      - "scissors"
+      - "teddy bear"
+      - "hair drier"
+      - "toothbrush"
+    strong_veto_min_conf: 0.55
+    strong_veto_min_area_ratio: 0.20
+    strong_plant_override_min_cosine: 0.82
+    strong_plant_override_min_logit: 4.90
+    veto_min_conf: 0.35
+    veto_min_area_ratio: 0.10
+    moderate_plant_override_min_cosine: 0.72
+    moderate_plant_override_min_logit: 4.50
+  feature_ood:
+    enabled: true
+    centroids_path: "artifacts/task1_ood_centroids.npz"
+    min_max_cosine_sim: 0.5044        # Dikalibrasi di p02 Stage 6 Val (Plant Recall 97.31%, Synthetic Non-Plant Reject 100%)
+    min_raw_max_logit: 3.6373         # Raw logit Task 1 sebelum Temperature Scaling T1=0.60495
 
 input_validation:
   allowed_formats: ["JPEG", "PNG"]

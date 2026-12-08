@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 
 class TerminalResultState(str, Enum):
     INVALID_INPUT = "INVALID_INPUT"
+    NOT_A_PLANT = "NOT_A_PLANT"
     SPECIES_UNCERTAIN = "SPECIES_UNCERTAIN"
     OUT_OF_PATHOLOGY_SCOPE = "OUT_OF_PATHOLOGY_SCOPE"
     HEALTHY = "HEALTHY"
@@ -92,12 +93,24 @@ class InputValidationInfo(BaseModel):
     format: Optional[str] = None
 
 
+class GatekeeperMetadata(BaseModel):
+    is_plant_passed: bool = True
+    decision_source: str = "passed"
+    reason_code: Optional[str] = None
+    max_cosine_sim: Optional[float] = None
+    raw_max_logit: Optional[float] = None
+    coco_detected_objects: List[str] = Field(default_factory=list)
+    coco_top_non_plant_conf: Optional[float] = None
+    coco_top_non_plant_area_ratio: Optional[float] = None
+
+
 class InferenceResponse(BaseModel):
     status: str
     model_version: str
     result_state: TerminalResultState
     recommendation_status: str
     validation: InputValidationInfo
+    gatekeeper: Optional[GatekeeperMetadata] = None
     plant: Optional[PlantPrediction] = None
     condition: Optional[ConditionPrediction] = None
     disease: Optional[DiseasePrediction] = None

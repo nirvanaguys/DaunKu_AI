@@ -39,7 +39,7 @@ def test_health_and_model_info_endpoints(light_client: TestClient):
     body_h = r_health.json()
     assert body_h["status"] == "ok"
     assert body_h["service"] == "daunku_ai"
-    assert body_h["model_version"] == "0.1.0"
+    assert body_h["model_version"] == "0.1.1"
 
     r_info = light_client.get("/model-info")
     assert r_info.status_code == 200
@@ -48,6 +48,7 @@ def test_health_and_model_info_endpoints(light_client: TestClient):
     assert body_i["scope"]["pathology_supported_species"] == 20
     assert body_i["scope"]["out_of_pathology_scope_species"] == 48
     assert body_i["scope"]["supported_disease_classes"] == 50
+    assert "NOT_A_PLANT" in body_i["scope"]["terminal_result_states"]
     assert "privacy_policy" in body_i
     assert "disclaimer" in body_i
 
@@ -125,6 +126,7 @@ def test_predict_end_to_end_with_real_models():
         assert r_pred.status_code == 200
         body = r_pred.json()
         assert body["status"] == "success"
+        assert body["gatekeeper"]["is_plant_passed"] is True
         assert body["plant"]["label"] == "Tomato (Solanum lycopersicum)"
         assert body["care_recommendation"] is not None
         assert body["result_state"] in {
@@ -132,3 +134,19 @@ def test_predict_end_to_end_with_real_models():
             "UNCERTAIN_DISEASE",
             "HEALTHY",
         }
+
+        # Non-plant image (solid green background) -> HTTP 200 with NOT_A_PLANT
+        r_np = client.post(
+            "/predict",
+            files={"file": ("solid_green.png", _make_png_bytes(320, 320, color=(40, 145, 50)), "image/png")},
+        )
+        assert r_np.status_code == 200
+        body_np = r_np.json()
+        assert body_np["status"] == "success"
+        assert body_np["result_state"] == "NOT_A_PLANT"
+        assert body_np["recommendation_status"] == "rejected_non_plant"
+        assert body_np["plant"] is None
+        assert body_np["condition"] is None
+        assert body_np["disease"] is None
+        assert body_np["gatekeeper"]["is_plant_passed"] is False
+        assert body_np["care_recommendation"] is not None
