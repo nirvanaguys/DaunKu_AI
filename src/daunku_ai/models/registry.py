@@ -3,8 +3,9 @@
 import json
 import logging
 from pathlib import Path
-from typing import Any, Dict, Iterable, Optional
+from typing import Any, Dict, Iterable, Optional, Tuple
 
+import numpy as np
 import torch
 import torch.nn as nn
 from torchvision.models import efficientnet_b0, mobilenet_v3_small
@@ -37,6 +38,8 @@ class ModelRegistry:
         self.task2_model: Optional[nn.Module] = None
         self.task3_model: Optional[nn.Module] = None
         self.task4a_detector: Optional[Any] = None
+        self.coco_veto_detector: Optional[Any] = None
+        self.task1_ood_centroids: Optional[np.ndarray] = None
 
         self.task1_idx_to_class: Dict[int, str] = {}
         self.task3_idx_to_class: Dict[int, str] = {}
@@ -47,6 +50,8 @@ class ModelRegistry:
             "task2_condition": None,
             "task3_disease": None,
             "task4a_detection": None,
+            "coco_non_plant_veto": None,
+            "task1_ood_centroids": None,
         }
         self._is_loaded = False
 
@@ -114,7 +119,53 @@ class ModelRegistry:
             else:
                 logger.warning("Checkpoint detektor opsional Task 4A tidak ditemukan; fallback ke DETECTION_NOT_AVAILABLE.")
 
+        # 6. Non-Plant Gatekeeper (Layer 1: COCO YOLOv8n Veto + Layer 2: Task 1 OOD Centroids)
+        gk_cfg = self.config.get("non_plant_gatekeeper", {})
+        if bool(gk_cfg.get("enabled", False)):
+            coco_cfg = gk_cfg.get("coco_veto", {})
+            if bool(coco_cfg.get("enabled", True)):
+                coco_ckpt = _resolve_checkpoint(self.project_root, coco_cfg.get("checkpoint_candidates", []))
+                if coco_ckpt is not None:
+                    try:
+                        from ultralytics import YOLO
+                        self.coco_veto_detector = YOLO(str(coco_ckpt))
+                        self.loaded_checkpoints["coco_non_plant_veto"] = str(coco_ckpt.relative_to(self.project_root))
+                    except Exception as exc:
+                        logger.warning("Gagal memuat detektor COCO veto (%s); Layer 1 non-plant veto dilewati.", exc)
+                        self.coco_veto_detector = None
+                else:
+                    logger.warning(
+                        "Checkpoint COCO veto tidak ditemukan di %s; Layer 1 non-plant veto dilewati.",
+                        coco_cfg.get("checkpoint_candidates", []),
+                    )
+
+            ood_cfg = gk_cfg.get("feature_ood", {})
+            if bool(ood_cfg.get("enabled", True)):
+                centroids_rel = ood_cfg.get("centroids_path")
+                if centroids_rel:
+                    c_path = self.project_root / centroids_rel
+                    if c_path.is_file():
+                        try:
+                            data = np.load(c_path, allow_pickle=True)
+                            centroids = np.asarray(data["class_centroids"], dtype=np.float32)
+                            norms = np.linalg.norm(centroids, axis=1, keepdims=True)
+                            self.task1_ood_centroids = centroids / np.maximum(norms, 1e-12)
+                            self.loaded_checkpoints["task1_ood_centroids"] = str(c_path.relative_to(self.project_root))
+                        except Exception as exc:
+                            logger.warning("Gagal memuat centroids OOD Task 1 (%s); Layer 2 cosine OOD dilewati.", exc)
+                            self.task1_ood_centroids = None
+                    else:
+                        logger.warning("File centroids OOD Task 1 tidak ditemukan di %s.", centroids_rel)
+
         self._is_loaded = True
+
+    def extract_task1_features_and_logits(self, batch_tensor: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
+        """Single forward pass on Task 1 EfficientNet-B0 returning (penultimate_1280, logits_68)."""
+        if self.task1_model is None:
+            raise RuntimeError("Task 1 model belum dimuat.")
+        feats = self.task1_model.avgpool(self.task1_model.features(batch_tensor)).flatten(1)
+        logits = self.task1_model.classifier(feats)
+        return feats, logits
 
     def get_model_info(self) -> Dict[str, Any]:
         models_cfg = self.config["models"]
@@ -147,6 +198,11 @@ class ModelRegistry:
                     "num_classes": int(models_cfg["task4a_detection"]["num_classes"]),
                     "optional_metadata_only": True,
                     "checkpoint": self.loaded_checkpoints["task4a_detection"],
+                },
+                "non_plant_gatekeeper": {
+                    "enabled": bool(self.config.get("non_plant_gatekeeper", {}).get("enabled", False)),
+                    "coco_veto_checkpoint": self.loaded_checkpoints["coco_non_plant_veto"],
+                    "task1_ood_centroids": self.loaded_checkpoints["task1_ood_centroids"],
                 },
             },
         }

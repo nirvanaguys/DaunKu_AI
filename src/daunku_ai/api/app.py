@@ -57,10 +57,10 @@ def create_app(
 
     api = FastAPI(
         title="DaunKu AI Service",
-        version="0.1.0",
+        version="0.1.1",
         description=(
-            "Layanan REST API inferensi DaunKu AI (Task 1 Species ID, Task 2 Condition, "
-            "Task 3 Disease/Symptom, optional Task 4A Detection, & Care Knowledge Base)."
+            "Layanan REST API inferensi DaunKu AI (Two-Layer Non-Plant Gatekeeper, Task 1 Species ID, "
+            "Task 2 Condition, Task 3 Disease/Symptom, optional Task 4A Detection, & Care Knowledge Base)."
         ),
         lifespan=lifespan,
     )

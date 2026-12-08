@@ -20,6 +20,7 @@ from .schemas import (
     DetectionMetadata,
     DetectionState,
     DiseasePrediction,
+    GatekeeperMetadata,
     InferenceResponse,
     InputValidationInfo,
     PlantPrediction,
@@ -127,13 +128,30 @@ class DaunKuInferencePipeline:
             format=val_out.format_name,
         )
 
-        # 1. Optional Object Detection (Metadata only — never blocks or re-triggers classifiers)
-        detection_meta = self._run_optional_detection(img_rgb)
-
-        # 2. Single-pass Full-Image Preprocessing & Classifier Inference
+        # 1. Single-pass Full-Image Preprocessing & Task 1 Feature/Logit Extraction
         batch_tensor = preprocess_single_image(img_rgb, self.eval_transform).to(self.registry.device)
         with torch.no_grad():
-            t1_logits = self.registry.task1_model(batch_tensor).squeeze(0).float().cpu()
+            t1_feats, t1_logits_batch = self.registry.extract_task1_features_and_logits(batch_tensor)
+            t1_feats_vec = t1_feats.squeeze(0).float().cpu().numpy()
+            t1_logits = t1_logits_batch.squeeze(0).float().cpu()
+
+        # 2. Two-Layer Non-Plant / Leaf Gatekeeper (COCO Non-Plant Veto + Task 1 Feature-Space OOD Guard)
+        gatekeeper_meta = self._run_non_plant_gatekeeper(
+            img_rgb=img_rgb,
+            t1_feats_vec=t1_feats_vec,
+            t1_logits=t1_logits,
+        )
+        if not gatekeeper_meta.is_plant_passed:
+            return self._build_not_a_plant_response(
+                validation_info=validation_info,
+                gatekeeper_meta=gatekeeper_meta,
+            )
+
+        # 3. Optional Object Detection (Metadata only — never blocks or re-triggers classifiers)
+        detection_meta = self._run_optional_detection(img_rgb)
+
+        # 4. Task 2 Condition & Task 3 Disease/Symptom Inference
+        with torch.no_grad():
             t2_logit = float(self.registry.task2_model(batch_tensor).squeeze().float().cpu().item())
             t3_logits = self.registry.task3_model(batch_tensor).squeeze(0).float().cpu()
 
@@ -143,6 +161,7 @@ class DaunKuInferencePipeline:
             t1_logits=t1_logits,
             t2_logit=t2_logit,
             t3_logits=t3_logits,
+            gatekeeper_meta=gatekeeper_meta,
         )
 
     def _build_invalid_response(
@@ -169,6 +188,250 @@ class DaunKuInferencePipeline:
             detection=DetectionMetadata(detection_state=DetectionState.DETECTION_SKIPPED),
             care_recommendation=None,
             disclaimer=self.disclaimer,
+        )
+
+    def _build_not_a_plant_response(
+        self,
+        validation_info: InputValidationInfo,
+        gatekeeper_meta: GatekeeperMetadata,
+    ) -> InferenceResponse:
+        tpl = self.kb["terminal_state_responses"]["NOT_A_PLANT"]
+        return InferenceResponse(
+            status="success",
+            model_version=self.model_version,
+            result_state=TerminalResultState.NOT_A_PLANT,
+            recommendation_status=tpl["recommendation_status"],
+            validation=validation_info,
+            gatekeeper=gatekeeper_meta,
+            plant=None,
+            condition=None,
+            disease=None,
+            detection=DetectionMetadata(detection_state=DetectionState.DETECTION_SKIPPED),
+            care_recommendation=CareRecommendationPayload(
+                title_id=tpl["title_id"],
+                message_id=tpl["message_id"],
+                care_actions=list(tpl["general_steps"]),
+            ),
+            disclaimer=self.disclaimer,
+        )
+
+    def _evaluate_gatekeeper_signals(
+        self,
+        max_cosine_sim: Optional[float],
+        raw_max_logit: float,
+        coco_detected_objects: List[str],
+        has_potted_plant: bool,
+        top_non_plant_conf: Optional[float],
+        top_non_plant_area_ratio: Optional[float],
+    ) -> GatekeeperMetadata:
+        """Pure deterministic evaluation of Layer 1 (COCO Veto) + Layer 2 (Feature-Space OOD)."""
+        gk_cfg = self.config.get("non_plant_gatekeeper", {})
+        if not bool(gk_cfg.get("enabled", False)):
+            return GatekeeperMetadata(
+                is_plant_passed=True,
+                decision_source="disabled",
+                max_cosine_sim=round(max_cosine_sim, 5) if max_cosine_sim is not None else None,
+                raw_max_logit=round(raw_max_logit, 5),
+                coco_detected_objects=coco_detected_objects,
+                coco_top_non_plant_conf=round(top_non_plant_conf, 5) if top_non_plant_conf is not None else None,
+                coco_top_non_plant_area_ratio=(
+                    round(top_non_plant_area_ratio, 5) if top_non_plant_area_ratio is not None else None
+                ),
+            )
+
+        coco_cfg = gk_cfg.get("coco_veto", {})
+        ood_cfg = gk_cfg.get("feature_ood", {})
+
+        cos_round = round(max_cosine_sim, 5) if max_cosine_sim is not None else None
+        logit_round = round(raw_max_logit, 5)
+        conf_round = round(top_non_plant_conf, 5) if top_non_plant_conf is not None else None
+        area_round = round(top_non_plant_area_ratio, 5) if top_non_plant_area_ratio is not None else None
+
+        # --- Layer 1: COCO Non-Plant Veto ---
+        if bool(coco_cfg.get("enabled", True)) and not has_potted_plant and top_non_plant_conf is not None:
+            area_val = top_non_plant_area_ratio or 0.0
+            strong_conf = float(coco_cfg.get("strong_veto_min_conf", 0.55))
+            strong_area = float(coco_cfg.get("strong_veto_min_area_ratio", 0.20))
+            mod_conf = float(coco_cfg.get("veto_min_conf", 0.35))
+            mod_area = float(coco_cfg.get("veto_min_area_ratio", 0.10))
+
+            strong_ov_cos = float(coco_cfg.get("strong_plant_override_min_cosine", 0.82))
+            strong_ov_logit = float(coco_cfg.get("strong_plant_override_min_logit", 4.90))
+            mod_ov_cos = float(coco_cfg.get("moderate_plant_override_min_cosine", 0.72))
+            mod_ov_logit = float(coco_cfg.get("moderate_plant_override_min_logit", 4.50))
+
+            has_strong_plant_override = (
+                max_cosine_sim is not None
+                and max_cosine_sim >= strong_ov_cos
+                and raw_max_logit >= strong_ov_logit
+            )
+            has_moderate_plant_override = (
+                max_cosine_sim is not None
+                and max_cosine_sim >= mod_ov_cos
+                and raw_max_logit >= mod_ov_logit
+            )
+
+            if top_non_plant_conf >= strong_conf and area_val >= strong_area and not has_strong_plant_override:
+                return GatekeeperMetadata(
+                    is_plant_passed=False,
+                    decision_source="coco_non_plant_veto",
+                    reason_code="COCO_DOMINANT_NON_PLANT_DETECTED",
+                    max_cosine_sim=cos_round,
+                    raw_max_logit=logit_round,
+                    coco_detected_objects=coco_detected_objects,
+                    coco_top_non_plant_conf=conf_round,
+                    coco_top_non_plant_area_ratio=area_round,
+                )
+
+            if top_non_plant_conf >= mod_conf and area_val >= mod_area and not has_moderate_plant_override:
+                return GatekeeperMetadata(
+                    is_plant_passed=False,
+                    decision_source="coco_non_plant_veto",
+                    reason_code="COCO_NON_PLANT_WITH_WEAK_PLANT_SIGNAL",
+                    max_cosine_sim=cos_round,
+                    raw_max_logit=logit_round,
+                    coco_detected_objects=coco_detected_objects,
+                    coco_top_non_plant_conf=conf_round,
+                    coco_top_non_plant_area_ratio=area_round,
+                )
+
+        # --- Layer 2: Task 1 Feature-Space OOD Guard ---
+        if bool(ood_cfg.get("enabled", True)):
+            min_cos = float(ood_cfg.get("min_max_cosine_sim", 0.5044))
+            min_logit = float(ood_cfg.get("min_raw_max_logit", 3.6373))
+
+            # Jika COCO secara eksplisit mendeteksi 'potted plant' (tanaman utuh dalam pot),
+            # longgarkan ambang OOD karena Task 1 dilatih terutama pada close-up helai daun.
+            if has_potted_plant:
+                min_cos = min(min_cos, 0.38)
+                min_logit = min(min_logit, 2.50)
+
+            if max_cosine_sim is not None and max_cosine_sim < min_cos:
+                return GatekeeperMetadata(
+                    is_plant_passed=False,
+                    decision_source="feature_ood_guard",
+                    reason_code="LOW_FEATURE_COSINE_SIMILARITY",
+                    max_cosine_sim=cos_round,
+                    raw_max_logit=logit_round,
+                    coco_detected_objects=coco_detected_objects,
+                    coco_top_non_plant_conf=conf_round,
+                    coco_top_non_plant_area_ratio=area_round,
+                )
+
+            if raw_max_logit < min_logit:
+                return GatekeeperMetadata(
+                    is_plant_passed=False,
+                    decision_source="feature_ood_guard",
+                    reason_code="LOW_RAW_MAX_LOGIT",
+                    max_cosine_sim=cos_round,
+                    raw_max_logit=logit_round,
+                    coco_detected_objects=coco_detected_objects,
+                    coco_top_non_plant_conf=conf_round,
+                    coco_top_non_plant_area_ratio=area_round,
+                )
+
+        return GatekeeperMetadata(
+            is_plant_passed=True,
+            decision_source="passed",
+            reason_code=None,
+            max_cosine_sim=cos_round,
+            raw_max_logit=logit_round,
+            coco_detected_objects=coco_detected_objects,
+            coco_top_non_plant_conf=conf_round,
+            coco_top_non_plant_area_ratio=area_round,
+        )
+
+    def _run_non_plant_gatekeeper(
+        self,
+        img_rgb: Image.Image,
+        t1_feats_vec: np.ndarray,
+        t1_logits: torch.Tensor,
+    ) -> GatekeeperMetadata:
+        gk_cfg = self.config.get("non_plant_gatekeeper", {})
+        raw_max_logit = float(t1_logits.max().item())
+
+        max_cosine_sim: Optional[float] = None
+        if self.registry.task1_ood_centroids is not None:
+            norm = float(np.linalg.norm(t1_feats_vec))
+            if norm > 1e-12:
+                feat_unit = (t1_feats_vec / norm).astype(np.float32)
+                max_cosine_sim = float(np.max(self.registry.task1_ood_centroids @ feat_unit))
+
+        if not bool(gk_cfg.get("enabled", False)):
+            return self._evaluate_gatekeeper_signals(
+                max_cosine_sim=max_cosine_sim,
+                raw_max_logit=raw_max_logit,
+                coco_detected_objects=[],
+                has_potted_plant=False,
+                top_non_plant_conf=None,
+                top_non_plant_area_ratio=None,
+            )
+
+        coco_detected_objects: List[str] = []
+        has_potted_plant = False
+        top_non_plant_conf: Optional[float] = None
+        top_non_plant_area_ratio: Optional[float] = None
+
+        coco_cfg = gk_cfg.get("coco_veto", {})
+        detector = self.registry.coco_veto_detector
+        if bool(coco_cfg.get("enabled", True)) and detector is not None:
+            plant_classes = {str(c).lower() for c in coco_cfg.get("plant_override_classes", ["potted plant"])}
+            raw_veto_classes = coco_cfg.get("veto_classes")
+            veto_classes = {str(c).lower() for c in raw_veto_classes} if raw_veto_classes else None
+            ignored_classes = {
+                str(c).lower() for c in coco_cfg.get("ignored_classes", ["potted plant", "broccoli", "vase"])
+            }
+            plant_override_conf = float(coco_cfg.get("plant_override_min_conf", 0.30))
+            det_conf = float(coco_cfg.get("inference_conf", 0.25))
+            imgsz = int(coco_cfg.get("imgsz", 480))
+            img_area = float(max(img_rgb.width * img_rgb.height, 1))
+
+            try:
+                results = detector.predict(
+                    source=img_rgb,
+                    imgsz=imgsz,
+                    conf=det_conf,
+                    device=str(self.registry.device),
+                    verbose=False,
+                )
+                if results and len(results) > 0 and results[0].boxes is not None:
+                    names_map = results[0].names or getattr(detector, "names", {})
+                    b = results[0].boxes
+                    xyxy = b.xyxy.cpu().numpy()
+                    confs = b.conf.cpu().numpy()
+                    clss = b.cls.cpu().numpy().astype(int)
+
+                    best_rank = -1.0
+                    for coords, cf, cid in zip(xyxy, confs, clss):
+                        cf_f = float(cf)
+                        lbl = str(names_map.get(int(cid), str(cid))).lower()
+                        x1, y1, x2, y2 = [float(v) for v in coords.tolist()]
+                        area_ratio = max(0.0, (x2 - x1) * (y2 - y1)) / img_area
+
+                        if lbl in plant_classes and cf_f >= plant_override_conf:
+                            has_potted_plant = True
+
+                        if lbl not in coco_detected_objects:
+                            coco_detected_objects.append(lbl)
+
+                        is_veto_target = (lbl in veto_classes) if veto_classes is not None else (lbl not in ignored_classes)
+                        if is_veto_target:
+                            # Score by confidence * sqrt(area) so prominent non-plant objects rank highest
+                            rank = cf_f * math.sqrt(max(area_ratio, 1e-4))
+                            if rank > best_rank:
+                                best_rank = rank
+                                top_non_plant_conf = cf_f
+                                top_non_plant_area_ratio = min(1.0, area_ratio)
+            except Exception as exc:
+                logger.warning("Detektor COCO veto gagal saat inferensi (%s); lanjut ke Layer 2 OOD.", exc)
+
+        return self._evaluate_gatekeeper_signals(
+            max_cosine_sim=max_cosine_sim,
+            raw_max_logit=raw_max_logit,
+            coco_detected_objects=coco_detected_objects,
+            has_potted_plant=has_potted_plant,
+            top_non_plant_conf=top_non_plant_conf,
+            top_non_plant_area_ratio=top_non_plant_area_ratio,
         )
 
     def _run_optional_detection(self, img_rgb: Image.Image) -> DetectionMetadata:
@@ -225,6 +488,7 @@ class DaunKuInferencePipeline:
         t1_logits: torch.Tensor,
         t2_logit: float,
         t3_logits: torch.Tensor,
+        gatekeeper_meta: Optional[GatekeeperMetadata] = None,
     ) -> InferenceResponse:
         models_cfg = self.config["models"]
         species_catalog = self.kb["species_catalog"]
@@ -298,6 +562,7 @@ class DaunKuInferencePipeline:
                 result_state=TerminalResultState.SPECIES_UNCERTAIN,
                 recommendation_status=tpl["recommendation_status"],
                 validation=validation_info,
+                gatekeeper=gatekeeper_meta,
                 plant=plant_pred,
                 condition=cond_pred,
                 disease=None,
@@ -325,6 +590,7 @@ class DaunKuInferencePipeline:
                 result_state=TerminalResultState.OUT_OF_PATHOLOGY_SCOPE,
                 recommendation_status=tpl["recommendation_status"],
                 validation=validation_info,
+                gatekeeper=gatekeeper_meta,
                 plant=plant_pred,
                 condition=cond_pred,
                 disease=None,
@@ -407,6 +673,7 @@ class DaunKuInferencePipeline:
                 result_state=TerminalResultState.HEALTHY,
                 recommendation_status=tpl["recommendation_status"],
                 validation=validation_info,
+                gatekeeper=gatekeeper_meta,
                 plant=plant_pred,
                 condition=cond_pred,
                 disease=None,
@@ -450,6 +717,7 @@ class DaunKuInferencePipeline:
                 result_state=TerminalResultState.DISEASE_INDICATION,
                 recommendation_status=tpl["recommendation_status"],
                 validation=validation_info,
+                gatekeeper=gatekeeper_meta,
                 plant=plant_pred,
                 condition=cond_pred,
                 disease=disease_pred,

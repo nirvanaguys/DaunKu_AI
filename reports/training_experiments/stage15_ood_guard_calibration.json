@@ -1,0 +1,173 @@
+{
+  "stage": "stage15_option_a_feature_ood_guard",
+  "model_checkpoint": "models\\stage8_task1_full_efficientnet_b0_best.pt",
+  "centroids_artifact": "artifacts\\task1_ood_centroids.npz",
+  "train_samples_used": 4058,
+  "val_plant_samples_used": 1338,
+  "synthetic_non_plant_samples": 85,
+  "val_plant_distributions": {
+    "max_cosine_sim": {
+      "min": 0.27808,
+      "max": 0.99081,
+      "mean": 0.87935,
+      "std": 0.1179,
+      "p01": 0.46367,
+      "p02": 0.50441,
+      "p03": 0.53759,
+      "p05": 0.59886,
+      "p10": 0.69745,
+      "p25": 0.86643,
+      "p50": 0.92436,
+      "p75": 0.95017,
+      "p90": 0.96492,
+      "p95": 0.97154,
+      "p99": 0.98039
+    },
+    "raw_max_logit": {
+      "min": 1.42586,
+      "max": 7.63772,
+      "mean": 5.84593,
+      "std": 0.70972,
+      "p01": 3.33432,
+      "p02": 3.63728,
+      "p03": 3.89221,
+      "p05": 4.32767,
+      "p10": 5.00656,
+      "p25": 5.63164,
+      "p50": 6.01685,
+      "p75": 6.25195,
+      "p90": 6.48717,
+      "p95": 6.64715,
+      "p99": 6.98182
+    },
+    "neg_energy": {
+      "min": 3.46132,
+      "max": 7.6549,
+      "mean": 6.03263,
+      "std": 0.52125,
+      "p01": 4.4165,
+      "p02": 4.57944,
+      "p03": 4.69094,
+      "p05": 4.92921,
+      "p10": 5.32803,
+      "p25": 5.82231,
+      "p50": 6.13328,
+      "p75": 6.34378,
+      "p90": 6.55984,
+      "p95": 6.70635,
+      "p99": 7.02041
+    }
+  },
+  "synthetic_non_plant_distributions": {
+    "max_cosine_sim": {
+      "min": 0.15982,
+      "max": 0.45051,
+      "mean": 0.28057,
+      "std": 0.06004,
+      "p01": 0.16932,
+      "p02": 0.17643,
+      "p03": 0.18139,
+      "p05": 0.18715,
+      "p10": 0.20659,
+      "p25": 0.24448,
+      "p50": 0.27708,
+      "p75": 0.29966,
+      "p90": 0.35787,
+      "p95": 0.40375,
+      "p99": 0.44933
+    },
+    "raw_max_logit": {
+      "min": 0.98618,
+      "max": 3.76301,
+      "mean": 1.94283,
+      "std": 0.63045,
+      "p01": 1.00109,
+      "p02": 1.05482,
+      "p03": 1.08572,
+      "p05": 1.09986,
+      "p10": 1.26665,
+      "p25": 1.49392,
+      "p50": 1.77109,
+      "p75": 2.36492,
+      "p90": 2.83315,
+      "p95": 3.12301,
+      "p99": 3.69188
+    },
+    "neg_energy": {
+      "min": 3.84611,
+      "max": 4.53633,
+      "mean": 4.09489,
+      "std": 0.13489,
+      "p01": 3.85613,
+      "p02": 3.85955,
+      "p03": 3.86234,
+      "p05": 3.86947,
+      "p10": 3.93827,
+      "p25": 4.00576,
+      "p50": 4.09455,
+      "p75": 4.1725,
+      "p90": 4.23096,
+      "p95": 4.3168,
+      "p99": 4.52702
+    }
+  },
+  "calibrated_thresholds": {
+    "min_max_cosine_sim": 0.5044,
+    "min_raw_max_logit": 3.6373,
+    "min_neg_energy": 4.5794
+  },
+  "calibration_metrics": {
+    "val_plant_recall_cosine_only": 0.9798,
+    "val_plant_recall_logit_only": 0.9798,
+    "val_plant_recall_combined": 0.9731,
+    "synthetic_non_plant_rejection_cosine_only": 1.0,
+    "synthetic_non_plant_rejection_logit_only": 0.9765,
+    "synthetic_non_plant_rejection_combined": 1.0
+  },
+  "key_species_val_recall": {
+    "Tomato (Solanum lycopersicum)": {
+      "n": 20,
+      "recall": 1.0,
+      "min_cos": 0.875,
+      "min_logit": 5.0766
+    },
+    "Potato (Solanum tuberosum)": {
+      "n": 20,
+      "recall": 1.0,
+      "min_cos": 0.8253,
+      "min_logit": 5.2629
+    },
+    "Arabian Jasmine (Jasminum sambac)": {
+      "n": 20,
+      "recall": 1.0,
+      "min_cos": 0.8161,
+      "min_logit": 4.7945
+    },
+    "Rubber Tree (Hevea brasiliensis)": {
+      "n": 20,
+      "recall": 1.0,
+      "min_cos": 0.8623,
+      "min_logit": 5.5138
+    },
+    "Hibiscus (Hibiscus rosa-sinensis)": {
+      "n": 20,
+      "recall": 1.0,
+      "min_cos": 0.8385,
+      "min_logit": 5.441
+    },
+    "Poinsettia": {
+      "n": 20,
+      "recall": 1.0,
+      "min_cos": 0.7952,
+      "min_logit": 5.2384
+    },
+    "Coffee (Coffea)": {
+      "n": 20,
+      "recall": 1.0,
+      "min_cos": 0.88,
+      "min_logit": 5.2533
+    }
+  },
+  "synthetic_non_plants_not_rejected": [],
+  "elapsed_seconds": 324.54
+}
